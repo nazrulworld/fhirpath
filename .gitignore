@@ -110,3 +110,4 @@ ENV/
 # files
 .claude/
 tests/conformance/
+.mcp.json

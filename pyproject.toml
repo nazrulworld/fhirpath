@@ -1,14 +1,14 @@
 # https://setuptools.pypa.io/en/latest/userguide/pyproject_config.html
 [project]
 name = "fhirpath"
-version = "1.0.1"
+version = "1.0.0"
 description = "FHIRPath implementation in Python."
 authors = [
     {name = "Md Nazrul Islam", email = "email2nazrul@gmail.com"},
 ]
 license = "Apache-2.0"
 license-files = ["LICENSE"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 keywords = ["fhirpath", "HL7", "FHIR", "healthcare", "IHE"]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -18,17 +18,15 @@ classifiers = [
     "Natural Language :: English",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Programming Language :: Python :: 3.16",
     "Typing :: Typed",
 ]
 dependencies = [
     "zope.interface>=5.1.2",
     "multidict",
-    "fhirspec>=0.4.0",
+    "fhirspec>=1.0.1",
     "fhir.resources>=8.3.0,<9.0",
     "antlr4-python3-runtime==4.9.3",
     "yarl",
@@ -42,18 +40,18 @@ test = [
     "lxml",
     "pyyaml",
     "more-itertools",
-    "pytest>=6.0.1",
+    "pytest>=9.2.0",
     "pytest-cov",
     "pytest-mock",
     "pytest-asyncio",
     "pytest-docker-fixtures",
     "psycopg2-binary",
-    "elasticsearch[async]>7.8.0,<8.0.0",
+    "elasticsearch[async]>9.6.0,<10.0",
     "SQLAlchemy",
     "pytz",
     "requests>=2.31",
     # pytest-docker-fixtures needs docker-py >= 7.1 with requests >= 2.32
-    "docker>=7.1",
+    "docker>=7.2.0",
     "pytest-runner",
     "wheel",
 ]
