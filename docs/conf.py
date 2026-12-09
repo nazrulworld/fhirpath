@@ -23,7 +23,6 @@ import sys
 
 import fhirpath
 
-
 sys.path.insert(0, os.path.abspath(".."))
 
 
@@ -36,6 +35,15 @@ sys.path.insert(0, os.path.abspath(".."))
 # Add any Sphinx extension module names here, as strings. They can be
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom ones.
 extensions = ["sphinx.ext.autodoc", "sphinx.ext.viewcode"]
+
+# Optional search backends imported at module level. The docs build installs only the
+# ``docs`` extra, so autodoc imports these modules against mocks instead of failing.
+autodoc_mock_imports = ["elasticsearch", "psycopg2"]
+
+# CI builds with ``-W``. Several classes share names (``Engine``, ``type``) across
+# subpackages, which makes Sphinx warn that a type annotation has more than one target;
+# that is ambiguity, not a broken reference, so it is not treated as an error.
+suppress_warnings = ["ref.python"]
 
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ["_templates"]
@@ -50,9 +58,9 @@ source_suffix = ".rst"
 master_doc = "index"
 
 # General information about the project.
-project = u"FHIRPath®"
-copyright = u"2019, Md Nazrul Islam"
-author = u"Md Nazrul Islam"
+project = "FHIRPath®"
+copyright = "2019-2026, Md Nazrul Islam"
+author = "Md Nazrul Islam"
 
 # The version info for the project you're documenting, acts as replacement
 # for |version| and |release|, also used in various other places throughout
@@ -68,7 +76,7 @@ release = fhirpath.__version__
 #
 # This is also used if you do content translation via gettext catalogs.
 # Usually you set "language" from the command line for these cases.
-language = None
+language = "en"
 
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.
@@ -88,6 +96,9 @@ todo_include_todos = False
 # a list of builtin themes.
 #
 html_theme = "alabaster"
+
+# Canonical URL of the published documentation (GitHub Pages).
+html_baseurl = "https://nazrulworld.github.io/fhirpath/"
 
 # Theme options are theme-specific and customize the look and feel of a
 # theme further.  For a list of options available for each theme, see the
@@ -109,7 +120,7 @@ htmlhelp_basename = "fhirpathdoc"
 
 # -- Options for LaTeX output ------------------------------------------
 
-latex_elements = {
+latex_elements: dict[str, str] = {
     # The paper size ('letterpaper' or 'a4paper').
     #
     # 'papersize': 'letterpaper',
@@ -131,8 +142,8 @@ latex_documents = [
     (
         master_doc,
         "fhirpath.tex",
-        u"fhirpath Documentation",
-        u"Md Nazrul Islam",
+        "fhirpath Documentation",
+        "Md Nazrul Islam",
         "manual",
     )
 ]
@@ -142,7 +153,7 @@ latex_documents = [
 
 # One entry per manual page. List of tuples
 # (source start file, name, description, authors, manual section).
-man_pages = [(master_doc, "fhirpath", u"fhirpath Documentation", [author], 1)]
+man_pages = [(master_doc, "fhirpath", "fhirpath Documentation", [author], 1)]
 
 
 # -- Options for Texinfo output ----------------------------------------
@@ -154,7 +165,7 @@ texinfo_documents = [
     (
         master_doc,
         "fhirpath",
-        u"fhirpath Documentation",
+        "fhirpath Documentation",
         author,
         "fhirpath",
         "One line description of project.",

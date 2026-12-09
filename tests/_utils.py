@@ -11,12 +11,10 @@ import elasticsearch
 import yarl
 from pytest_docker_fixtures.containers._base import BaseImage
 
-from fhirpath.search.engine import dialect_factory
-from fhirpath.search.engine.es import ElasticsearchEngine
-from fhirpath.search.engine.es import AsyncElasticsearchEngine
 from fhirpath.enums import FHIR_VERSION
+from fhirpath.search.engine import dialect_factory
+from fhirpath.search.engine.es import AsyncElasticsearchEngine, ElasticsearchEngine
 from fhirpath.search.storage import MemoryStorage
-
 
 __author__ = "Md Nazrul Islam<email2nazrul@gmail.com>"
 
@@ -42,6 +40,13 @@ DOC_TYPE = "_doc"
 ES_INDEX_NAME = "fhirpath_elasticsearch_index"
 ES_INDEX_NAME_REAL = "fhirpath_elasticsearch_index_1"
 IS_TRAVIS = os.environ.get("TRAVIS", "") != ""
+
+# Docker images started by the search test fixtures (tests/fixtures.py). CI pre-pulls
+# exactly these, so keep them as the single source of truth.
+SERVICE_IMAGES = {
+    "elasticsearch": ("docker.elastic.co/elasticsearch/elasticsearch", "7.17.29"),
+    "postgresql": ("postgres", "10.10"),
+}
 
 
 class TestElasticsearchEngine(ElasticsearchEngine):
@@ -120,7 +125,6 @@ def has_internet_connection():
 
 
 def fhir_resource_mapping(resource_type: str, cache: bool = True):
-
     """"""
     if resource_type in FHIR_ES_MAPPINGS_CACHE and cache:
 

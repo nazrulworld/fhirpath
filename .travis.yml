@@ -1,4 +1,8 @@
-# Config file for automatic testing at travis-ci.com
+# Travis CI: an independent second opinion on the test suite.
+# GitHub Actions (.github/workflows/ci.yml) runs everything else (lint, docs, build,
+# coverage) and is the required check; a Travis failure or outage never blocks a merge or
+# a release. Keep the blocking Python versions in sync with pyproject.toml classifiers
+# (checked by `python scripts/release_tools.py check-matrix`).
 os: linux
 dist: jammy
 language: python
@@ -9,11 +13,8 @@ services:
   - docker
 
 python:
-  - "3.10"
-  - "3.11"
-  - "3.12"
-  - "3.13"
   - "3.14"
+  - "3.15"
 
 cache: pip
 
@@ -22,29 +23,12 @@ install:
   - pip install -e .[test]
 
 script:
-  - pytest --tb=native -v --cov=src/fhirpath --cov-report=term-missing --cov-report=xml tests
-
-after_success:
-  # needs CODECOV_TOKEN in the Travis repository settings
-  - pip install codecov-cli
-  - codecovcli upload-process --file coverage.xml || true
+  - pytest --tb=native -v tests
 
 jobs:
   include:
-    # Static checks run once, separately from the test matrix. They are allowed
-    # to fail until the existing code base has been cleaned up for them.
-    - name: Lint
-      python: "3.12"
-      services: []
-      install:
-        - pip install -U pip
-        - pip install -e .[lint]
-      script:
-        - flake8 src/fhirpath tests
-        - isort --check-only --diff src/fhirpath tests
-        - black --check src/fhirpath tests
-        - mypy src/fhirpath
-      after_success: skip
+    # Upcoming Python release: reported, never blocking.
+    - python: "3.16-dev"
   allow_failures:
-    - name: Lint
+    - python: "3.16-dev"
   fast_finish: true

@@ -8,9 +8,9 @@ try:
     import orjson as json_mod
 except ImportError:
     try:
-        import simplejson as json_mod  # type:ignore
+        import simplejson as json_mod  # type: ignore
     except ImportError:
-        import json as json_mod  # type:ignore
+        import json as json_mod  # type: ignore
 
 __author__ = "Md Nazrul Islam<email2nazrul@gmail.com>"
 
@@ -25,7 +25,9 @@ def json_default(value: typing.Any) -> typing.Any:
     if isinstance(value, BaseModel):
         return value.model_dump(mode="json")
     if isinstance(value, Decimal):
-        if value == value.to_integral_value() and value.as_tuple().exponent >= 0:
+        # The exponent of NaN/Infinity is a str ("n", "N", "F"): those become floats.
+        exponent = value.as_tuple().exponent
+        if isinstance(exponent, int) and exponent >= 0:
             return int(value)
         return float(value)
     return to_jsonable_python(value)
@@ -36,9 +38,9 @@ def json_dumps(
         typing.List[typing.Dict[str, typing.Any]], typing.Dict[str, typing.Any]
     ],
     *,
-    default: typing.Callable = None,
-    indent: int = None,
-    sort_keys: bool = None,
+    default: typing.Optional[typing.Callable] = None,
+    indent: typing.Optional[int] = None,
+    sort_keys: typing.Optional[bool] = None,
     return_bytes: bool = False,
     **kw,
 ) -> typing.Union[str, bytes]:
@@ -82,12 +84,12 @@ def json_dumps(
 
 
 def json_loads(
-    value: typing.Union[bytes, bytearray, str]
+    value: typing.Union[bytes, bytearray, str],
 ) -> typing.Union[
     typing.List[typing.Dict[str, typing.Any]], typing.Dict[str, typing.Any]
 ]:
     """Practical json dumps helper function, bytes, bytearray, and
-    str input are accepted. supports for ``orjson``, ``simplejson`.
+    str input are accepted. supports for ``orjson``, ``simplejson``.
 
     In case of orjson, if the input exists as bytes (was read directly from a source),
     it is recommended to pass bytes. This has lower memory usage and lower latency.

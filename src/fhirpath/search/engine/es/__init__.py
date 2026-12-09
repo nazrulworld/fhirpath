@@ -6,6 +6,8 @@ from typing import Dict, List, Optional
 from fhirspec import FHIRStructureDefinitionElement
 from zope.interface import implementer
 
+from fhirpath.enums import EngineQueryType
+
 from ...engine import EngineResultRow
 from ...engine.base import (
     Engine,
@@ -18,7 +20,6 @@ from ...engine.es.mapping import (
     create_resource_mapping,
     fhir_types_mapping,
 )
-from fhirpath.enums import EngineQueryType
 from ...exceptions import ValidationError
 from ...fhirspec import FhirSpecFactory
 from ...interfaces import IElasticsearchEngine
@@ -104,24 +105,26 @@ class ElasticsearchEngineBase(Engine):
 
     def generate_mappings(
         self,
-        reference_analyzer: str = None,
-        token_normalizer: str = None,
+        reference_analyzer: Optional[str] = None,
+        token_normalizer: Optional[str] = None,
     ):
         """
         You may use this function to build the ES mapping.
-        Returns an object like:
-        {
-            "Patient": {
-                "properties": {
-                    "identifier": {
-                        "properties": {
-                            "use": {
-                                "type": "keyword",
-                                "index": true,
-                                "store": false,
-                                "fields": {
-                                    "raw": {
-                                        "type": "keyword"
+        Returns an object like::
+
+            {
+                "Patient": {
+                    "properties": {
+                        "identifier": {
+                            "properties": {
+                                "use": {
+                                    "type": "keyword",
+                                    "index": true,
+                                    "store": false,
+                                    "fields": {
+                                        "raw": {
+                                            "type": "keyword"
+                                        }
                                     }
                                 }
                             }
@@ -129,13 +132,12 @@ class ElasticsearchEngineBase(Engine):
                     }
                 }
             }
-        }
         """
         fhir_spec = FhirSpecFactory.from_release(self.fhir_release.name)
 
-        resources_elements: Dict[
-            str, List[FHIRStructureDefinitionElement]
-        ] = defaultdict()
+        resources_elements: Dict[str, List[FHIRStructureDefinitionElement]] = (
+            defaultdict()
+        )
 
         for definition_klass in fhir_spec.profiles.values():
             if definition_klass.name in ("Resource", "DomainResource"):
