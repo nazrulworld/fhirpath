@@ -2,10 +2,27 @@
 History
 =======
 
-0.10.6 (unreleased)
--------------------
+1.0.0 (unreleased)
+------------------
 
 - Switch to Apache Software License v2
+
+- ``fhirpath.json.json_default`` no longer raises ``TypeError`` for ``Decimal("Infinity")``;
+  infinite decimals are serialised as floats like ``NaN`` already was.
+
+Breaking
+
+- Python 3.14 or newer is required; 3.14 and 3.15 are tested, 3.16 is tracked as a pre-release.
+
+Infrastructure
+
+- GitHub Actions is the primary CI (lint, full test matrix with the search services, docs,
+  package build); Travis CI runs the test matrix as a second opinion.
+- Releases are published by a GitHub workflow with PyPI trusted publishing: tag ``v<version>``,
+  the packages are staged on Test PyPI and published to PyPI after a maintainer approves.
+  ``make release`` is gone.
+- Documentation is published to GitHub Pages (https://nazrulworld.github.io/fhirpath/); the
+  Read the Docs configuration and ``tox.ini`` were removed.
 
 
 0.10.5 (2020-12-17)

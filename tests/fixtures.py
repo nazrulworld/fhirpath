@@ -5,28 +5,28 @@ import os
 import pytest
 import pytest_asyncio
 from fhirspec import Configuration
-from pytest_docker_fixtures import IS_TRAVIS
-from pytest_docker_fixtures import images
+from pytest_docker_fixtures import IS_TRAVIS, images
 
 from fhirpath.search.connectors import create_connection
 from fhirpath.search.fhirspec import settings
 
-from ._utils import TestElasticsearchEngine
-from ._utils import TestAsyncElasticsearchEngine
-from ._utils import _cleanup_es
-from ._utils import _init_fhirbase_structure
-from ._utils import _load_es_data
-from ._utils import _setup_es_index
-from ._utils import pg_image
-
+from ._utils import (
+    SERVICE_IMAGES,
+    TestAsyncElasticsearchEngine,
+    TestElasticsearchEngine,
+    _cleanup_es,
+    _init_fhirbase_structure,
+    _load_es_data,
+    _setup_es_index,
+    pg_image,
+)
 
 __author__ = "Md Nazrul Islam<email2nazrul@gmail.com>"
 
 
 images.configure(
     "elasticsearch",
-    "docker.elastic.co/elasticsearch/elasticsearch",
-    "7.17.29",
+    *SERVICE_IMAGES["elasticsearch"],
     env={
         "xpack.security.enabled": None,  # unset
         "discovery.type": "single-node",
@@ -37,8 +37,7 @@ images.configure(
 
 images.configure(
     "postgresql",
-    "postgres",
-    "10.10",
+    *SERVICE_IMAGES["postgresql"],
     env={"POSTGRES_USER": "postgres", "POSTGRES_DB": "fhir_db"},
 )
 
@@ -134,5 +133,7 @@ def init_fhirbase_pg(fhirbase_pg):
     connection = create_connection(conn_str)
     _init_fhirbase_structure(connection)
     yield connection
+
+
 # https://github.com/PyO3/pyo3
 # https://github.com/Stranger6667/jsonschema-rs/tree/master/python

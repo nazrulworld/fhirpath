@@ -8,7 +8,7 @@ authors = [
 ]
 license = "Apache-2.0"
 license-files = ["LICENSE"]
-requires-python = ">=3.11"
+requires-python = ">=3.14"
 keywords = ["fhirpath", "HL7", "FHIR", "healthcare", "IHE"]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -20,7 +20,6 @@ classifiers = [
     "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
-    "Programming Language :: Python :: 3.16",
     "Typing :: Typed",
 ]
 dependencies = [
@@ -76,13 +75,21 @@ dev = [
     "orjson",
     "zest-releaser[recommended]",
 ]
-all = ["fhirpath[test,lint,docs,dev]"]
+release = [
+    "build",
+    "twine",
+    "pip-audit",
+    "packaging",
+]
+all = ["fhirpath[test,lint,docs,dev,release]"]
 
 [project.urls]
 Homepage = "https://nazrul.me/fhirpath/"
-"CI: Travis" = "https://travis-ci.org/nazrulworld/fhirpath"
+Documentation = "https://nazrulworld.github.io/fhirpath/"
+Changelog = "https://github.com/nazrulworld/fhirpath/blob/main/HISTORY.rst"
+"CI: GitHub" = "https://github.com/nazrulworld/fhirpath/actions"
+"CI: Travis" = "https://app.travis-ci.com/github/nazrulworld/fhirpath"
 "Coverage: codecov" = "https://codecov.io/github/nazrulworld/fhirpath"
-"Docs: RTD" = "https://fhirpath.readthedocs.io/"
 "GitHub: issues" = "https://github.com/nazrulworld/fhirpath/issues"
 "GitHub: repo" = "https://github.com/nazrulworld/fhirpath"
 
@@ -109,7 +116,7 @@ readme = {file = ["README.rst", "HISTORY.rst"], content-type = "text/x-rst"}
 
 [tool.black]
 line-length = 88
-target_version = ['py310']
+target_version = ['py314']
 include = '\.pyi?$'
 exclude = '''
 
