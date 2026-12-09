@@ -9,22 +9,21 @@ fhirpath.thirdparty.peewee module
 
 .. automodule:: fhirpath.thirdparty.peewee
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 fhirpath.thirdparty.werkzeug module
 -----------------------------------
 
 .. automodule:: fhirpath.thirdparty.werkzeug
    :members:
-   :undoc-members:
    :show-inheritance:
-
+   :undoc-members:
 
 Module contents
 ---------------
 
 .. automodule:: fhirpath.thirdparty
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:

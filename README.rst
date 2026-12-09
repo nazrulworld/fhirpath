@@ -2,15 +2,20 @@
 Introduction
 ============
 
-.. image:: https://img.shields.io/travis/com/nazrulworld/fhirpath.svg
-        :target: https://travis-ci.com/nazrulworld/fhirpath
+.. image:: https://github.com/nazrulworld/fhirpath/actions/workflows/ci.yml/badge.svg?branch=main
+        :target: https://github.com/nazrulworld/fhirpath/actions/workflows/ci.yml
+        :alt: CI (GitHub Actions)
 
-.. image:: https://readthedocs.org/projects/fhirpath/badge/?version=latest
-        :target: https://fhirpath.readthedocs.io/en/latest/?badge=latest
-        :alt: Documentation Status
+.. image:: https://app.travis-ci.com/nazrulworld/fhirpath.svg?branch=main
+        :target: https://app.travis-ci.com/github/nazrulworld/fhirpath
+        :alt: CI (Travis)
 
-.. image:: https://codecov.io/gh/nazrulworld/fhirpath/branch/master/graph/badge.svg
-   :target: https://codecov.io/gh/nazrulworld/fhirpath/branch/master
+.. image:: https://github.com/nazrulworld/fhirpath/actions/workflows/docs.yml/badge.svg?branch=main
+        :target: https://nazrulworld.github.io/fhirpath/
+        :alt: Documentation
+
+.. image:: https://codecov.io/gh/nazrulworld/fhirpath/branch/main/graph/badge.svg
+   :target: https://codecov.io/gh/nazrulworld/fhirpath/branch/main
    :alt: Test Coverage
 
 .. image:: https://img.shields.io/pypi/pyversions/fhirpath.svg
