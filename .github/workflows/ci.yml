@@ -73,7 +73,8 @@ jobs:
               git ls-files '*.py' > changed.txt
             fi
           fi
-          grep -v '^src/fhirpath/core/antlr4_grammer/' changed.txt > files.txt || true
+          # Generated (ANTLR) and vendored (Spec Kit) code is not linted.
+          grep -v -E '^(src/fhirpath/core/antlr4_grammer/|\.specify/)' changed.txt > files.txt || true
           echo "count=$(wc -l < files.txt | tr -d ' ')" >> "$GITHUB_OUTPUT"
           echo "Changed Python files:"; cat files.txt
       - name: black
