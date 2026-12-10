@@ -5,7 +5,7 @@ from warnings import warn
 
 from zope.interface import implementer
 
-from fhirpath.enums import EngineQueryType
+from fhirpath.enums import EngineQueryType, TotalMode
 from fhirpath.thirdparty import Proxy
 
 from ..enums import FHIR_VERSION
@@ -53,6 +53,7 @@ class Query:
         where: WhereClause,
         sort: SortClause,
         limit: LimitClause,
+        total: TotalMode = TotalMode.ACCURATE,
     ):
         """ """
 
@@ -63,6 +64,7 @@ class Query:
         self._where: WhereClause = where
         self._sort: SortClause = sort
         self._limit: LimitClause = limit
+        self._total: TotalMode = total
 
     @classmethod
     def _builder(cls, engine: typing.Optional["Engine"] = None) -> "QueryBuilder":
@@ -84,6 +86,7 @@ class Query:
             builder._where,  # type: ignore
             builder._sort,  # type: ignore
             builder._limit,  # type: ignore
+            total=builder._total,
         )
         return query
 
@@ -110,6 +113,11 @@ class Query:
     def get_limit(self) -> LimitClause:
         """ """
         return self._limit
+
+    def get_total(self) -> TotalMode:
+        """How the engine reports the total number of matches (``_total``)."""
+        # queries pickled/created before ``total`` existed have no attribute
+        return getattr(self, "_total", TotalMode.ACCURATE)
 
     def clone(self) -> "Query":
         """ """
@@ -151,6 +159,7 @@ class QueryBuilder:
         self._where: WhereClause = WhereClause()
         self._sort: SortClause = SortClause()
         self._limit: LimitClause = LimitClause()
+        self._total: TotalMode = TotalMode.ACCURATE
 
     def bind(self, engine: "Engine"):
         """ """
@@ -271,6 +280,19 @@ class QueryBuilder:
         self._pre_check()
         self._limit.limit = limit
         self._limit.offset = offset
+
+    @builder
+    def total(self, mode: TotalMode):
+        """Set how the total number of matches is reported (FHIR ``_total``).
+
+        :param mode: a :class:`~fhirpath.enums.TotalMode` (or its value, e.g.
+            ``"estimate"``).
+        :raises ValueError: for an unknown mode.
+        """
+        self._pre_check()
+        if not isinstance(mode, TotalMode):
+            mode = TotalMode.from_param(mode)
+        self._total = mode
 
     @builder
     def sort(self, *args):

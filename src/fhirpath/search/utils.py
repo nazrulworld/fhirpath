@@ -303,6 +303,12 @@ def _field_annotation(model_class: Type["FHIRAbstractModel"], attr: str) -> Any:
         return annotation
 
 
+# FHIR dateTime with optional precision (year .. fraction of seconds)
+_PARTIAL_DATE_TIME = re.compile(
+    r"^\d{4}(-\d{2}(-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})?)?)?)?$"
+)
+
+
 @implementer(IPathInfoContext)
 class PathInfoContext:
     """Type information of a FHIR element path, e.g. ``Patient.name.given``."""
@@ -469,15 +475,43 @@ class PathInfoContext:
         return str(self._path)
 
     def validate_value(self, value):
-        """Validate a search value against the element type (pydantic 2)."""
+        """Validate a search value against the element type (pydantic 2).
+
+        Search values may be less precise than the element: a date search on an
+        ``instant`` accepts ``2016`` or ``2016-04``
+        (https://hl7.org/fhir/R4/search.html#date), so such values are
+        validated as ``dateTime``.
+        """
         try:
             return self.type_class.validate(value)
         except PydanticValidationError as exc:
+            if (
+                self.type_name == "instant"
+                and isinstance(value, str)
+                and _PARTIAL_DATE_TIME.match(value)
+            ):
+                return self._partial_instant(value)
             raise ValueError(
                 "Invalid value {0!r} for {1} ({2}): {3}".format(
                     value, self._path, self.type_name, exc.errors()[0].get("msg")
                 )
             ) from exc
+
+    def _partial_instant(self, value: str) -> str:
+        """``value`` (a dateTime less precise than an instant) if it is a real
+        date; the engines turn it into a range."""
+        parts = value[:10].split("-")
+        try:
+            datetime.date(
+                int(parts[0]),
+                int(parts[1]) if len(parts) > 1 else 1,
+                int(parts[2]) if len(parts) > 2 else 1,
+            )
+        except ValueError as exc:
+            raise ValueError(
+                f"Invalid value {value!r} for {self._path} ({self.type_name}): {exc}"
+            ) from exc
+        return value
 
 
 class PathInfoContextProxy(Proxy):
@@ -517,7 +551,9 @@ class BundleWrapper:
         self.data["type"] = bundle_type
         # our pagination is based main query result.
         # fixme: still issue for _has chaining
-        self.data["total"] = result.header.total
+        if result.header.total is not None:
+            # _total=none: no total (https://hl7.org/fhir/R4/search.html#total)
+            self.data["total"] = result.header.total
 
         # attach main results
         self.attach_entry(result, "match")
@@ -620,11 +656,21 @@ class BundleWrapper:
         container = list()
 
         _max_count = int(url.query.get("_count", 100))
-        _total_results = self.data["total"]
+        _total_results = self.data.get("total")
         _current_offset = int(url.query.get("search-offset", 0))
         url_params = {}
 
         container.append(self.make_link("self", url))
+
+        if _total_results is None:
+            # no total (_total=none): a full page may have a next page
+            if entries_count >= _max_count:
+                url_params["_count"] = _max_count
+                url_params["search-id"] = self.data["id"]
+                url_params["search-offset"] = int(_current_offset + _max_count)
+                container.append(self.make_link("next", url, url_params))
+            self.data["link"] = container
+            return
 
         # let's pagination here
         if _total_results > _max_count:

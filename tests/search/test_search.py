@@ -1,5 +1,6 @@
 # _*_ coding: utf-8 _*_
 import re
+import warnings
 from urllib.parse import urlencode
 
 import pytest
@@ -201,7 +202,9 @@ def test_parameter_normalization_prefix(engine):
 
     # reference
     _, value_pack, _ = context.normalize_param("organization", ["necker"])[0]
-    assert value_pack == ("eq", "necker")
+    # a bare id is qualified with the parameter's target type
+    # (https://hl7.org/fhir/R4/search.html#reference)
+    assert value_pack == ("eq", "Organization/necker")
 
 
 def test_create_term(engine):
@@ -701,13 +704,13 @@ def test_search_identifier_modifier(es_data, engine):
     bundle = Search(search_context, params=params)()
     assert bundle.total == 0
 
-    # TODO: not working yet, when omitting the system, the search is applied only
-    # on the value (it should also filter by empty system)
     # [param-ref]:identifier=|[code]: the value of [code] matches a
     # reference.identifier.value, and the Identifier has no system property
+    # (https://hl7.org/fhir/R4/search.html#token). The stored identifier has the
+    # system "CPR", so it must not match.
     params = (("subject:identifier", "|240365-0002"),)
     bundle = Search(search_context, params=params)()
-    assert bundle.total == 1
+    assert bundle.total == 0
 
     params = (("subject:identifier", "|123456789"),)
     bundle = Search(search_context, params=params)()
@@ -1741,3 +1744,160 @@ def test_search_patient_with_name(es_data, engine):
     fhir_search = Search(search_context, params=params)
     bundle = fhir_search()
     assert bundle.total == 1
+
+
+def test_strip_code_system():
+    """Token search on a primitive ``code``: ``system|code`` and ``|code`` mean
+    ``code`` (https://hl7.org/fhir/R4/search.html#token)."""
+    from fhirpath.search.search import strip_code_system
+
+    gender = "http://hl7.org/fhir/administrative-gender"
+    assert strip_code_system(("eq", f"{gender}|female")) == ("eq", "female")
+    assert strip_code_system(("eq", "|female")) == ("eq", "female")
+    assert strip_code_system(("eq", "female")) == ("eq", "female")
+    assert strip_code_system((None, [("eq", f"{gender}|male"), ("eq", "female")])) == (
+        None,
+        [("eq", "male"), ("eq", "female")],
+    )
+
+
+@pytest.mark.parametrize(
+    "value, mode",
+    [("accurate", "ACCURATE"), ("estimate", "ESTIMATE"), ("none", "NONE")],
+)
+def test_total_parameter_reaches_the_query(value, mode):
+    """``_total`` (https://hl7.org/fhir/R4/search.html#total) is carried by the
+    FQL query; engines decide how to compute it."""
+    from fhirpath.enums import TotalMode
+    from tests.search.postgresql._helpers import make_unit_engine
+
+    engine = make_unit_engine()
+    search = Search(SearchContext(engine, "Patient"), params=(("_total", value),))
+    search.chained_references = []
+    assert search.build()._query.get_total() is TotalMode[mode]
+
+
+def test_total_parameter_rejects_unknown_values():
+    from tests.search.postgresql._helpers import make_unit_engine
+
+    engine = make_unit_engine()
+    search = Search(SearchContext(engine, "Patient"), params=(("_total", "most"),))
+    search.chained_references = []
+    with pytest.raises(ValidationError, match="_total"):
+        search.build()
+
+
+@pytest.mark.parametrize(
+    "value", ["2016", "2016-04", "2016-04-30", "2016-04-30T10:00Z"]
+)
+def test_partial_dates_on_instant_elements(value):
+    """Search values may be less precise than an ``instant`` element
+    (https://hl7.org/fhir/R4/search.html#date)."""
+    from fhirpath.enums import FHIR_VERSION
+    from fhirpath.search.utils import PathInfoContext
+
+    context = PathInfoContext.context_from_path(
+        "DocumentReference.date", FHIR_VERSION.R4
+    )
+    validated = context.validate_value(value)  # accepted (no ValueError)
+    if len(value) <= 7:
+        # year / month precision is kept as text; the engines expand it to a range
+        assert validated == value
+
+
+@pytest.mark.parametrize("value", ["2016-13", "2016-02-30"])
+def test_impossible_dates_on_instant_elements(value):
+    from fhirpath.enums import FHIR_VERSION
+    from fhirpath.search.utils import PathInfoContext
+
+    context = PathInfoContext.context_from_path(
+        "DocumentReference.date", FHIR_VERSION.R4
+    )
+    with pytest.raises(ValueError):
+        context.validate_value(value)
+
+
+def test_choice_paths_that_cannot_match_are_skipped():
+    """``Immunization.occurrence[x]`` has a string variant: a ``ge`` date prefix
+    cannot apply to it and must not fail the search."""
+    from tests.search.postgresql._helpers import make_unit_engine
+
+    engine = make_unit_engine()
+    search = Search(SearchContext(engine, "Immunization"), params=(("date", "ge2012"),))
+    search.chained_references = []
+    group = list(search.build()._query.get_where())[0]
+    assert [str(t.path) for t in group.terms] == ["Immunization.occurrenceDateTime"]
+
+
+def _unit_context(resource_type):
+    from tests.search.postgresql._helpers import make_unit_engine
+
+    return SearchContext(make_unit_engine(), resource_type)
+
+
+@pytest.mark.parametrize(
+    "resource_type, param",
+    [
+        ("Patient", "gender:foo"),  # unknown modifier
+        ("Observation", "code:in"),  # FHIR token modifier, not implemented
+        ("Observation", "code:not-in"),
+        ("Observation", "category:of-type"),
+        ("Patient", "birthdate:exact"),  # :exact applies to string only
+        ("Patient", "birthdate:contains"),
+        ("Observation", "code:exact"),
+        ("Patient", "family:identifier"),  # :identifier applies to reference only
+    ],
+)
+def test_unsupported_modifier_is_rejected(resource_type, param):
+    """FR-010: a modifier the library does not implement for the parameter's type
+    fails with an error naming the parameter and the modifier, instead of being
+    ignored (https://hl7.org/fhir/R4/search.html#modifiers)."""
+    name, modifier = param.split(":")
+    with pytest.raises(ValidationError) as exc:
+        _unit_context(resource_type).normalize_param(param, ["x"])
+    assert f"'{name}'" in str(exc.value)
+    assert f"':{modifier}'" in str(exc.value)
+
+
+@pytest.mark.parametrize(
+    "resource_type, param, value",
+    [
+        ("Patient", "family:missing", "true"),
+        ("Patient", "birthdate:missing", "false"),
+        ("Patient", "gender:not", "male"),
+        ("Patient", "family:exact", "Hansen"),
+        ("Patient", "family:contains", "ans"),
+        ("Observation", "code:text", "glucose"),
+        ("Observation", "code:below", "1234"),
+        ("Observation", "code:above", "1234"),
+        ("Observation", "subject:identifier", "http://a|1"),
+        ("Observation", "subject:Patient", "pa"),
+        ("Observation", "subject:below", "Patient"),
+    ],
+)
+def test_fhir_modifiers_are_accepted(resource_type, param, value):
+    """The FHIR R4 modifiers the library implements are accepted without warning
+    (https://hl7.org/fhir/R4/search.html#modifiers)."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", DeprecationWarning)
+        assert _unit_context(resource_type).normalize_param(param, [value])
+
+
+@pytest.mark.parametrize(
+    "resource_type, param, value",
+    [
+        ("Patient", "family:exists", "true"),  # non-FHIR alias of :missing
+        ("Patient", "address:not", "Den Burg"),  # :not is token-only in FHIR
+        ("Patient", "name:below", "Burge"),  # :above/:below are not string modifiers
+        ("Patient", "name:above", "Center"),
+        ("Patient", "identifier:contains", "|365"),  # :contains is string-only
+        ("Observation", "subject:not", "pa"),
+    ],
+)
+def test_library_modifier_extensions_are_deprecated(resource_type, param, value):
+    """Modifiers the library has long accepted outside the FHIR R4 rules keep
+    working for one MINOR release, with a ``DeprecationWarning`` naming the
+    parameter and modifier (constitution IV)."""
+    name, modifier = param.split(":")
+    with pytest.warns(DeprecationWarning, match=f"'{name}'.*':{modifier}'"):
+        assert _unit_context(resource_type).normalize_param(param, [value])

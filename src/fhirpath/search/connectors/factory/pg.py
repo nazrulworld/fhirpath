@@ -1,129 +1,198 @@
 # _*_ coding: utf-8 _*_
+"""Deprecated PostgreSQL connection for the URL scheme ``pg://``.
+
+A thin compatibility layer over
+:mod:`fhirpath.search.connectors.factory.postgresql`: it runs on psycopg 3 and
+needs the optional dependency group ``fhirpath[postgresql]``. psycopg2 is no
+longer used.
+
+.. deprecated:: 1.0.0
+    Use :mod:`fhirpath.search.connectors.factory.postgresql` (sync and asyncio,
+    URL scheme ``postgresql://``). This module will be removed in the next major
+    release.
+
+Changed in 1.0.0 (an exception to constitution IV, recorded in ``HISTORY.rst``):
+the objects it hands out are psycopg 3 objects. ``raw_connection`` yields a
+``psycopg.Connection``; ``get_cursor(cursor_factory=...)`` takes a psycopg 3
+cursor class, and ``row_factory=`` (for example ``psycopg.rows.dict_row``)
+replaces psycopg2 cursor classes such as ``RealDictCursor``; ``server_info()``
+returns a ``psycopg.ConnectionInfo``.
+"""
+
 import logging
+import warnings
 from contextlib import contextmanager
+from typing import Any, ContextManager, Iterator, Optional, Union
 
-from psycopg2.pool import SimpleConnectionPool
+import psycopg
+from psycopg_pool import ConnectionPool
 
-from fhirpath.enums import EngineQueryType
-
-from ..connection import Connection
 from ..interfaces import IURL
-from ..url import _parse_rfc1738_args
+from ..url import URL, _parse_rfc1738_args
 from . import ConnectionFactory
+from .postgresql import PostgresConnection as _PostgresConnection
+from .postgresql import _conninfo
 
 __author__ = "Md Nazrul Islam <email2nazrul@gmail.com>"
 
+__all__ = ["PostgresConnection", "PostgresConnectionFactory", "create"]
+
 logger = logging.getLogger("fhirpath.connectors.factory.pg")
 
+warnings.warn(
+    "fhirpath.search.connectors.factory.pg ('pg://') is deprecated; "
+    "use fhirpath.search.connectors.factory.postgresql ('postgresql://')",
+    DeprecationWarning,
+    stacklevel=2,
+)
 
-class PostgresConnection(Connection):
-    """PostgreSQL Connection"""
+#: Pool bounds of the former psycopg2 ``SimpleConnectionPool(1, 20)``; the URL
+#: options ``min_size`` and ``max_size`` override them.
+DEFAULT_MIN_SIZE = 1
+DEFAULT_MAX_SIZE = 20
 
-    def __init__(self, pool):
-        """ """
-        Connection.__init__(self, None)
-        self._pool = pool
+
+def _as_url(url: Union[str, URL]) -> URL:
+    return IURL(_parse_rfc1738_args(url) if isinstance(url, str) else url)
+
+
+class PostgresConnection(_PostgresConnection):
+    """``pg://`` connection; see the module documentation for what changed.
+
+    Searching (``fetch``, ``count``, ``estimate``, ``stream``) is inherited from
+    :class:`fhirpath.search.connectors.factory.postgresql.PostgresConnection`.
+    """
+
+    # The parent returns the pool; pg:// kept its former "with raw_connection as
+    # conn" contract, so this override narrows to a pooled-connection context.
+    @property
+    def raw_connection(  # type: ignore[override]
+        self,
+    ) -> ContextManager[psycopg.Connection]:
+        """A pooled connection, as a context manager::
+
+            with connection.raw_connection as conn:
+                conn.execute("SELECT 1")
+
+        The transaction is committed when the block succeeds and rolled back when
+        it raises; the connection then returns to the pool.
+        """
+        return self._pool.connection()
 
     @property
-    def raw_connection(self):
-        """ """
-        return self._get_conn()
+    def pool(self) -> ConnectionPool:
+        """The underlying ``psycopg_pool.ConnectionPool``."""
+        return self._pool
 
     @contextmanager
-    def _get_conn(self):
-        """ """
-        try:
-            connection = self._pool.getconn()
-            yield connection
-        finally:
-            self._pool.putconn(connection)
+    def get_cursor(
+        self,
+        commit: bool = False,
+        cursor_factory: Any = None,
+        row_factory: Any = None,
+    ) -> Iterator[psycopg.Cursor]:
+        """A cursor in its own transaction.
 
-    @contextmanager
-    def get_cursor(self, commit=False, cursor_factory=None):
-        """ """
-        with self._get_conn() as conn:
-            cursor = conn.cursor(cursor_factory=cursor_factory)
+        :param commit: commit when the block succeeds; otherwise roll back.
+        :param cursor_factory: a psycopg 3 cursor class (or a callable taking the
+            connection), for example ``psycopg.ClientCursor``.
+        :param row_factory: a psycopg 3 row factory, for example
+            ``psycopg.rows.dict_row`` (the replacement for psycopg2's
+            ``RealDictCursor``).
+        :return: the cursor, closed when the block ends.
+        """
+        with self._pool.connection() as conn:
+            if cursor_factory is not None:
+                cursor = cursor_factory(conn)
+                if row_factory is not None:
+                    cursor.row_factory = row_factory
+            elif row_factory is not None:
+                cursor = conn.cursor(row_factory=row_factory)
+            else:
+                cursor = conn.cursor()
             try:
-                yield cursor
+                with cursor:
+                    yield cursor
                 if commit:
                     conn.commit()
-            finally:
-                cursor.close()
+                else:
+                    conn.rollback()
+            except BaseException:
+                conn.rollback()
+                raise
 
     @classmethod
-    def from_url(cls, url: str):
-        """ """
-        url = _parse_rfc1738_args(url)
-        self = cls(PostgresConnectionFactory.create_pool(url))
-        return self
+    def from_url(cls, url: Union[str, URL]) -> "PostgresConnection":
+        """Connection for a ``pg://`` (or ``postgresql://``) URL.
 
-    def server_info(self):
-        """ """
+        :param url: the connection URL; options ``min_size`` and ``max_size``
+            set the pool bounds (default 1 and 20).
+        :return: a connection with an open pool.
+        """
+        return cls(PostgresConnectionFactory.create_pool(url))
+
+    def server_info(self) -> Optional[psycopg.ConnectionInfo]:  # type: ignore[override]
+        """Information about the server connection.
+
+        :return: the ``psycopg.ConnectionInfo`` of a pooled connection, or
+            ``None`` (with a warning logged) when no connection can be made.
+        """
         try:
-            with self.raw_connection as conn:
-                info = conn.info
-        except Exception:
+            with self._pool.connection() as conn:
+                return conn.info
+        except psycopg.OperationalError:
             logger.warning(
-                "Could not retrieve PostgreSQL Server info, "
-                "there is problem with connection."
+                "Could not retrieve PostgreSQL server info: "
+                "there is a problem with the connection.",
+                exc_info=True,
             )
-            info = None
-        return info
-
-    def finalize_search_params(self, compiled_query, query_type=EngineQueryType.DML):
-        """ """
-        pass
-
-    def fetch(self, index, compiled_query):
-        """ """
-        pass
-
-    def count(self, index, compiled_query):
-        """ """
-        pass
-
-    def _evaluate_result(self, result):
-        """ """
-        pass
+            return None
 
 
 class PostgresConnectionFactory(ConnectionFactory):
-    """ """
+    """Creates :class:`PostgresConnection` objects from a ``pg://`` URL."""
 
-    def __init__(self, url, klass=None):
+    def __init__(self, url: Union[str, URL], klass: Optional[Any] = None) -> None:
         """
-        :param url: URL instance.
-
-        :param klass: Connection Class or full path of string class.
+        :param url: the connection URL.
+        :param klass: a connection class with a ``from_url`` class method, or
+            its dotted import path; the default is :class:`PostgresConnection`.
         """
-        self.url = IURL(url)
+        ConnectionFactory.__init__(self, _as_url(url), klass)
 
     @staticmethod
-    def create_pool(url):
-        """ """
-        url = IURL(url)
-        pool = SimpleConnectionPool(
-            1,
-            20,
-            database=url.database,
-            user=url.username,
-            password=url.password,
-            host=url.host or "127.0.0.1",
-            port=url.port or 5432,
+    def create_pool(url: Union[str, URL]) -> ConnectionPool:
+        """An open psycopg 3 connection pool for ``url``.
+
+        :param url: the connection URL; options ``min_size`` and ``max_size``
+            set the pool bounds (default 1 and 20).
+        :return: the pool.
+        """
+        url_ = _as_url(url)
+        query = dict(url_.query or {})
+        return ConnectionPool(
+            _conninfo(url_),
+            open=True,
+            name="fhirpath-pg",
+            min_size=int(query.get("min_size", DEFAULT_MIN_SIZE)),
+            max_size=int(query.get("max_size", DEFAULT_MAX_SIZE)),
         )
-        return pool
 
-    def __call__(self):
-        """ """
-        pool = PostgresConnectionFactory.create_pool(self.url)
-        return PostgresConnection(pool)
+    def __call__(self) -> Any:
+        """Create the connection.
+
+        :return: an instance of ``klass`` (default :class:`PostgresConnection`).
+        """
+        klass: Any = self.klass if isinstance(self.klass, type) else PostgresConnection
+        return klass.from_url(self.url)
 
 
-def create(url, klass=None):
+def create(url: Union[str, URL], klass: Optional[Any] = None, **extra: Any) -> Any:
+    """Connection for ``url`` (``create_connection("pg://...")``).
+
+    :param url: the connection URL.
+    :param klass: a connection class with a ``from_url`` class method; the
+        default is :class:`PostgresConnection`.
+    :return: the connection.
     """
-    :param url: instance of URL or list of URL.
-
-    :param conn_class: The Connection class.
-    """
-    factory = PostgresConnectionFactory(url, klass)
-    return factory()
+    return PostgresConnectionFactory(url, klass)()

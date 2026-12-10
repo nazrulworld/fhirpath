@@ -96,6 +96,36 @@ class EngineQueryType(enum.Enum):
     COUNT = "COUNT"
 
 
+@enum.unique
+class TotalMode(enum.Enum):
+    """How a search reports ``Bundle.total`` (FHIR ``_total``).
+
+    https://hl7.org/fhir/R4/search.html#total
+
+    * ``ACCURATE``: the exact number of matches (default).
+    * ``ESTIMATE``: an approximate number, computed without counting every match.
+    * ``NONE``: no total is reported.
+    """
+
+    ACCURATE = "accurate"
+    ESTIMATE = "estimate"
+    NONE = "none"
+
+    @classmethod
+    def from_param(cls, value: str) -> "TotalMode":
+        """``TotalMode`` for a ``_total`` search parameter value.
+
+        :raises ValueError: when ``value`` is not ``accurate``, ``estimate`` or
+            ``none``.
+        """
+        try:
+            return cls(value)
+        except ValueError:
+            raise ValueError(
+                f"'_total' must be one of accurate, estimate, none; got {value!r}"
+            ) from None
+
+
 def sa(a: Any, b: Any) -> Any:
     """starts-after
     the value for the parameter in the resource starts after the provided value

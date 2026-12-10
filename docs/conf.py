@@ -38,7 +38,7 @@ extensions = ["sphinx.ext.autodoc", "sphinx.ext.viewcode"]
 
 # Optional search backends imported at module level. The docs build installs only the
 # ``docs`` extra, so autodoc imports these modules against mocks instead of failing.
-autodoc_mock_imports = ["elasticsearch", "psycopg2"]
+autodoc_mock_imports = ["elasticsearch", "psycopg", "psycopg_pool"]
 
 # CI builds with ``-W``. Several classes share names (``Engine``, ``type``) across
 # subpackages, which makes Sphinx warn that a type annotation has more than one target;

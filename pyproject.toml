@@ -48,7 +48,13 @@ test = [
     "pytest-asyncio>=1.4,<2; python_version < '3.16'",
     "pytest-asyncio>=2.0.0a1,<3; python_version >= '3.16'",
     "pytest-docker-fixtures",
-    "psycopg2-binary",
+    # PostgreSQL search backend and the deprecated pg:// connector (both psycopg 3);
+    # psycopg-binary has wheels for 3.15 from 3.3.6 on.
+    # Binary wheels lag behind pre-release Pythons, where the pure-Python build uses
+    # the system libpq (installed in that CI job).
+    "psycopg[binary]>=3.3.6,<4; python_version < '3.16'",
+    "psycopg>=3.2,<4; python_version >= '3.16'",
+    "psycopg-pool>=3.2,<4",
     # The search code and the test server (tests/_utils.py SERVICE_IMAGES) are on
     # Elasticsearch 7.17; the 8.x/9.x clients are not supported yet.
     "elasticsearch[async]>=7.17,<8",
@@ -59,6 +65,12 @@ test = [
     "docker>=7.2.0",
     "pytest-runner",
     "wheel",
+]
+postgresql = [
+    # PostgreSQL search backend (>= 18.7, < 19). Applications choose the driver
+    # build: add "psycopg[binary]" or "psycopg[c]" as needed.
+    "psycopg>=3.2,<4",
+    "psycopg-pool>=3.2,<4",
 ]
 lint = [
     "flake8>=7",
@@ -87,7 +99,7 @@ release = [
     "pip-audit",
     "packaging",
 ]
-all = ["fhirpath[test,lint,docs,dev,release]"]
+all = ["fhirpath[test,lint,docs,dev,release,postgresql]"]
 
 [project.urls]
 Homepage = "https://nazrul.me/fhirpath/"
@@ -112,6 +124,10 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools]
 package-dir = {"" = "src"}
 include-package-data = true
+
+[tool.setuptools.package-data]
+# PEP 561: the package ships type information (constitution III)
+fhirpath = ["py.typed"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

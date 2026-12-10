@@ -317,3 +317,50 @@ def test_query_with_non_fhir_select(es_data, engine):
 
     assert len(result.header.selects) == 2
     assert "creation_date" in result.header.selects
+
+
+def test_total_mode_default_and_builder():
+    """``_total`` plumbing (https://hl7.org/fhir/R4/search.html#total): the
+    builder defaults to ACCURATE, ``total()`` returns a new builder, accepts the
+    enum or its parameter value, and rejects anything else."""
+    from fhirpath.enums import FHIR_VERSION, TotalMode
+    from fhirpath.search.query import Query, QueryBuilder
+
+    builder = QueryBuilder()
+    assert builder._total is TotalMode.ACCURATE
+
+    estimated = builder.total(TotalMode.ESTIMATE)
+    assert estimated is not builder
+    assert builder._total is TotalMode.ACCURATE
+    assert estimated._total is TotalMode.ESTIMATE
+    assert builder.total("none")._total is TotalMode.NONE
+
+    with pytest.raises(ValueError, match="_total"):
+        builder.total("approximately")
+
+    clone = estimated.clone()
+    assert clone._total is TotalMode.ESTIMATE
+
+    query = Query(
+        FHIR_VERSION.R4,
+        builder._from,
+        builder._select,
+        builder._element,
+        builder._where,
+        builder._sort,
+        builder._limit,
+        total=TotalMode.NONE,
+    )
+    assert query.get_total() is TotalMode.NONE
+    assert query.clone().get_total() is TotalMode.NONE
+    # positional construction (pre-existing callers) keeps the default
+    legacy = Query(
+        FHIR_VERSION.R4,
+        builder._from,
+        builder._select,
+        builder._element,
+        builder._where,
+        builder._sort,
+        builder._limit,
+    )
+    assert legacy.get_total() is TotalMode.ACCURATE

@@ -754,7 +754,9 @@ class GroupTerm(object):
                 try:
                     term.finalize(context)
                     valid.append(term)
-                except ValueError as exc:
+                except (ValueError, ValidationError) as exc:
+                    # e.g. a "ge" date prefix on the string variant of a choice
+                    # element (Immunization.occurrence[x]): that path cannot match
                     errors.append(exc)
             if not valid:
                 raise errors[0]

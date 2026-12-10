@@ -8,6 +8,7 @@ Subpackages
    :maxdepth: 4
 
    fhirpath.search.engine.es
+   fhirpath.search.engine.postgresql
 
 Submodules
 ----------

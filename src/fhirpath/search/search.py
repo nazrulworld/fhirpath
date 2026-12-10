@@ -5,6 +5,7 @@ from typing import (
     TYPE_CHECKING,
     Any,
     Dict,
+    FrozenSet,
     Generator,
     List,
     Optional,
@@ -30,9 +31,11 @@ from fhirpath.enums import (
     GroupType,
     MatchType,
     SortOrderType,
+    TotalMode,
     WhereConstraintType,
 )
 from fhirpath.search.engine import EngineResult, EngineResultBody, EngineResultHeader
+from fhirpath.search.engine.base import parse_literal_reference
 from fhirpath.search.exceptions import ValidationError
 from fhirpath.search.fhirspec import (
     FHIRSearchSpecFactory,
@@ -86,6 +89,149 @@ QUANTITY_TYPES = (
     "MoneyQuantity",
     "SimpleQuantity",
 )
+
+
+def strip_code_system(param_value):
+    """Token values on a primitive ``code`` element: the code system is implied
+    by the element's binding, so ``system|code`` and ``|code`` search for
+    ``code`` (https://hl7.org/fhir/R4/search.html#token; IPA requires both
+    ``gender=female`` and ``gender=<system>|female``)."""
+    if isinstance(param_value, list):
+        return [strip_code_system(value) for value in param_value]
+    if isinstance(param_value, tuple):
+        operator_, value = param_value
+        if isinstance(value, list):
+            return (operator_, [strip_code_system(v) for v in value])
+        if isinstance(value, tuple):
+            return (operator_, strip_code_system(value))
+        if isinstance(value, str) and "|" in value:
+            return (operator_, value.rsplit("|", 1)[1])
+    return param_value
+
+
+def _values_at(node: Any, segments: List[str]) -> List[Any]:
+    """Every value at ``segments`` below ``node`` (lists are traversed)."""
+    if isinstance(node, list):
+        return [v for item in node for v in _values_at(item, segments)]
+    if not segments:
+        return [node]
+    if not isinstance(node, dict) or segments[0] not in node:
+        return []
+    return _values_at(node[segments[0]], segments[1:])
+
+
+MAX_REFERENCE_TARGETS = 10
+_BARE_ID = re.compile(r"^[A-Za-z0-9\-.]{1,64}$")
+
+# Modifiers implemented per search parameter type, as defined by FHIR R4
+# (https://hl7.org/fhir/R4/search.html#modifiers). ``:missing`` applies to every
+# type; a reference also takes ``:[Type]``. The FHIR token modifiers ``:in``,
+# ``:not-in`` and ``:of-type`` need terminology support and are not implemented.
+SUPPORTED_MODIFIERS: Dict[str, FrozenSet[str]] = {
+    "string": frozenset({"exact", "contains"}),
+    "token": frozenset({"text", "not", "above", "below"}),
+    "reference": frozenset({"identifier", "above", "below"}),
+    "uri": frozenset({"above", "below"}),
+}
+# Modifiers this library accepted before outside the FHIR rules. They keep working
+# with a DeprecationWarning and become errors in the next MAJOR release
+# (constitution IV).
+DEPRECATED_MODIFIERS: Dict[str, FrozenSet[str]] = {
+    "string": frozenset({"not", "above", "below"}),
+    "token": frozenset({"contains"}),
+    "reference": frozenset({"not", "contains"}),
+    "uri": frozenset({"not", "contains"}),
+    "date": frozenset({"not", "above", "below"}),
+    "number": frozenset({"not", "above", "below"}),
+    "quantity": frozenset({"not", "above", "below"}),
+}
+
+
+def check_modifier(
+    param_name: str, param_type: Optional[str], modifier: Optional[str]
+) -> None:
+    """Reject a modifier the library does not implement for ``param_type``
+    (FR-010, https://hl7.org/fhir/R4/search.html#modifiers).
+
+    :param param_name: the search parameter name, without modifier.
+    :param param_type: the ``SearchParameter.type`` (``string``, ``token`` …).
+    :param modifier: the modifier, or ``None``.
+    :raises ValidationError: the modifier is unknown or does not apply to the type.
+    """
+    if not modifier or modifier == "missing":
+        return
+    param_type = param_type or ""
+    if param_type == "reference" and modifier[:1].isupper():
+        return  # :[Type]
+    if modifier in SUPPORTED_MODIFIERS.get(param_type, frozenset()):
+        return
+    if modifier == "exists" or modifier in DEPRECATED_MODIFIERS.get(
+        param_type, frozenset()
+    ):
+        warn(
+            f"search parameter '{param_name}' ({param_type}) with modifier "
+            f"':{modifier}' is not defined by FHIR and will be rejected in the "
+            "next major release (https://hl7.org/fhir/R4/search.html#modifiers)",
+            DeprecationWarning,
+            stacklevel=3,
+        )
+        return
+    supported = sorted(SUPPORTED_MODIFIERS.get(param_type, frozenset()) | {"missing"})
+    raise ValidationError(
+        f"modifier ':{modifier}' is not supported for search parameter "
+        f"'{param_name}' ({param_type}); supported modifiers: "
+        + ", ".join(f":{m}" for m in supported)
+    )
+
+
+def _where_types(paths) -> Optional[List[str]]:
+    """Resource types fixed by ``.where(resolve() is Type)`` on every path."""
+    types: List[str] = []
+    for path in paths:
+        where = getattr(path, "_where", None)
+        if where is None or where.type != WhereConstraintType.T2:
+            return None
+        types.append(where.value)
+    return types or None
+
+
+def qualify_reference_ids(param_value, search_param, modifier=None, where_types=None):
+    """Reference search values that are a bare id become ``Type/id`` for each
+    target type of the parameter (at most ``MAX_REFERENCE_TARGETS``), so they
+    match the literal reference: ``Observation?patient=123`` searches
+    ``Patient/123`` (https://hl7.org/fhir/R4/search.html#reference).
+    A ``:Type`` modifier restricts the targets."""
+    if modifier and modifier not in (search_param.target or []):
+        if modifier[:1].isupper():
+            return param_value
+        if modifier in ("identifier", "missing", "exists", "text", "above", "below"):
+            return param_value
+    if modifier and modifier[:1].isupper():
+        targets = [modifier]
+    elif where_types:
+        targets = list(dict.fromkeys(where_types))
+    else:
+        targets = list(search_param.target or [])
+    if not targets or len(targets) > MAX_REFERENCE_TARGETS:
+        return param_value
+
+    def qualify(value):
+        if isinstance(value, list):
+            return [qualify(v) for v in value]
+        if not isinstance(value, tuple):
+            return value
+        operator_, original = value
+        if isinstance(original, list):
+            return (operator_, [qualify(v) for v in original])
+        if isinstance(original, tuple):
+            return (operator_, qualify(original))
+        if isinstance(original, str) and _BARE_ID.match(original):
+            if len(targets) == 1:
+                return (operator_, f"{targets[0]}/{original}")
+            return (None, [(operator_, f"{target}/{original}") for target in targets])
+        return value
+
+    return qualify(param_value)
 
 
 def has_escape_comma(val):
@@ -332,6 +478,7 @@ class SearchContext(object):
         search_params_def = self._get_search_param_definitions(param_name_)
 
         for sp in search_params_def:
+            check_modifier(param_name_, sp.type, modifier_)
             # Look out for any composite or combo type parameter
             if sp.type == "composite":
                 normalized_params.extend(
@@ -358,6 +505,10 @@ class SearchContext(object):
 
             Search.validate_normalized_value(param_name_, param_value_, modifier_)
             paths = self.resolve_path_contexts(sp)
+            if sp.type == "reference":
+                param_value_ = qualify_reference_ids(
+                    param_value_, sp, modifier_, _where_types(paths)
+                )
             if len(paths) == 1:
                 normalized_params.append((paths[0], param_value_, modifier_))
             else:
@@ -1008,6 +1159,14 @@ class Search(object):
 
             # Extract reference IDs from the main query result
             ids = main_query_result.extract_references(ref_param)
+            # the FHIRPath engine types plain dicts with the default (R5) models;
+            # also follow the release's element paths (e.g. R4
+            # MedicationRequest.medicationReference)
+            for ref_type, ref_ids in self._path_references(
+                main_query_result, ref_param, from_resource_type
+            ).items():
+                known = ids.setdefault(ref_type, [])
+                known.extend(i for i in ref_ids if i not in known)
 
             # filter included resources for which we have references to
             included_resources = [r for r in included_resources if ids.get(r)]
@@ -1037,6 +1196,33 @@ class Search(object):
             include_queries.append(result)
 
         return include_queries
+
+    def _path_references(
+        self, result: EngineResult, search_param: SearchParameter, resource_type: str
+    ) -> Dict[str, List[str]]:
+        """``{type: [ids]}`` of the literal references found along the element
+        paths of a reference parameter, for the configured FHIR release."""
+        try:
+            paths = SearchContext(
+                self.context.engine, resource_type
+            ).resolve_path_contexts(search_param)
+        except NotImplementedError, ValidationError:
+            return {}
+        found: Dict[str, List[str]] = {}
+        for row in result.body:
+            document = row[0] if len(row) else None
+            if not isinstance(document, dict):
+                continue
+            if document.get("resourceType") not in (None, resource_type):
+                continue
+            for path in paths:
+                for value in _values_at(document, str(path).split(".")[1:]):
+                    parsed = parse_literal_reference(value)
+                    if parsed is not None and parsed[1] not in found.setdefault(
+                        parsed[0], []
+                    ):
+                        found[parsed[0]].append(parsed[1])
+        return found
 
     # FIXME: sorting, paginating and large results are not handled yet.
     def rev_include(self, main_query_result: EngineResult) -> List[QueryResult]:
@@ -1089,11 +1275,14 @@ class Search(object):
             # Build a Q_ (query) object to join the resource based on reference ids.
             builder = Q_([from_resource_type], self.context.engine)
             terms: List = []
-            for _, resource_ids in ids.items():
+            for resource_type, resource_ids in ids.items():
                 search_context = SearchContext(self.context.engine, from_resource_type)
                 # for each resource, create a term to filter reference ids
+                # (typed "Type/id": the referencing resources store literal
+                # references and the parameter may target many types)
                 normalized_data = search_context.normalize_param(
-                    ref_param_raw, ",".join(resource_ids)
+                    ref_param_raw,
+                    ",".join(f"{resource_type}/{rid}" for rid in resource_ids),
                 )
                 self.add_term(normalized_data, terms)
 
@@ -1195,6 +1384,8 @@ class Search(object):
                 )
             term = term_factory(path_, param_value, modifier)
         else:
+            if path_.context.type_name == "code":
+                param_value = strip_code_system(param_value)
             term = self.create_term(path_, param_value, modifier)
         if isinstance(term, list):
             terms_container.extend(term)
@@ -1238,11 +1429,14 @@ class Search(object):
 
         elif has_pipe:
             if original_value.startswith("|"):
+                # "|value": an identifier with no system
+                # (https://hl7.org/fhir/R4/search.html#token)
                 path_1 = path_ / "value"
                 new_value = (operator_, original_value[1:])
 
                 term = self.create_term(path_1, new_value, modifier)
                 terms.append(term)
+                terms.append(not_exists_(path_ / "system"))
 
             elif original_value.endswith("|"):
                 path_1 = path_ / "system"
@@ -1392,11 +1586,14 @@ class Search(object):
 
         elif has_pipe:
             if original_value.startswith("|"):
+                # "|code": a code with no system
+                # (https://hl7.org/fhir/R4/search.html#token)
                 path_1 = path_ / "code"
                 new_value = (value[0], original_value[1:])
 
                 term = self.create_term(path_1, new_value, subpredicate_modifier)
                 terms.append(term)
+                terms.append(not_exists_(path_ / "system"))
 
             elif original_value.endswith("|"):
                 path_1 = path_ / "system"
@@ -1778,14 +1975,14 @@ class Search(object):
             terms = [
                 self.create_term(path_ / "start", ("lt", original_value), modifier),
                 self.create_term(path_ / "end", ("gt", original_value), modifier),
-                not_exists_(path_ / "start"),
-                not_exists_(path_ / "end"),
+                self._open_period(path_, "start"),
+                self._open_period(path_, "end"),
             ]
             type_ = GroupType.DECOUPLED
         elif operator == "gt":
             terms = [
                 self.create_term(path_ / "end", ("gt", original_value), modifier),
-                not_exists_(path_ / "end"),
+                self._open_period(path_, "end"),
             ]
             type_ = GroupType.DECOUPLED
         elif operator == "lt":
@@ -1796,7 +1993,7 @@ class Search(object):
         elif operator == "ge":
             terms = [
                 self.create_term(path_ / "end", ("ge", original_value), modifier),
-                not_exists_(path_ / "end"),
+                self._open_period(path_, "end"),
             ]
             type_ = GroupType.DECOUPLED
         elif operator == "le":
@@ -1821,7 +2018,7 @@ class Search(object):
             start_group = G_(*start_terms, path=path_, type_=GroupType.COUPLED)
             end_terms = [
                 self.create_term(path_ / "end", ("ge", original_value), modifier),
-                not_exists_(path_ / "end"),
+                self._open_period(path_, "end"),
             ]
             end_group = G_(*end_terms, path=path_, type_=GroupType.DECOUPLED)
             terms = [start_group, end_group]
@@ -1830,6 +2027,19 @@ class Search(object):
             raise NotImplementedError(f"prefix {operator} not handled for periods.")
 
         return G_(*terms, path=path_, type_=type_)
+
+    @staticmethod
+    def _open_period(path_, bound):
+        """A Period that exists but has no ``bound`` (``start``/``end``): open
+        ended on that side. Without the ``exists`` part, resources that do not
+        have the Period at all would match (choice types such as
+        ``effective[x]``). https://hl7.org/fhir/R4/search.html#date"""
+        return G_(
+            exists_(path_),
+            not_exists_(path_ / bound),
+            path=path_,
+            type_=GroupType.COUPLED,
+        )
 
     def validate_pre_term(self, operator_, path_, value, modifier):
         """ """
@@ -1980,7 +2190,15 @@ class Search(object):
         return builder
 
     def attach_limit_terms(self, builder):
-        """ """
+        """Paging (``_count``, ``page``) and ``_total``
+        (https://hl7.org/fhir/R4/search.html#total)."""
+        if "_total" in self.result_params:
+            try:
+                mode = TotalMode.from_param(self.result_params["_total"])
+            except ValueError as exc:
+                raise ValidationError(str(exc)) from None
+            builder = builder.total(mode)
+
         if "_count" not in self.result_params:
             return builder.limit(DEFAULT_RESULT_COUNT)
 

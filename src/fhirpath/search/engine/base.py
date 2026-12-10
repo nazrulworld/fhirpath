@@ -94,10 +94,11 @@ class Engine:
 class EngineResultHeader(object):
     """ """
 
-    total = None
-    raw_query = None
-    generated_on = None
+    total: Optional[int] = None
+    raw_query: Optional[Any] = None
+    generated_on: Optional[float] = None
     elements = None
+    selects: Optional[List[str]] = None
 
     def __init__(self, total, raw_query=None):
         """ """
