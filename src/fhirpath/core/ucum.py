@@ -353,7 +353,7 @@ def is_valid(unit: str) -> bool:
         return True
     try:
         parse(unit)
-    except (UcumError, ArithmeticError, ValueError):
+    except UcumError, ArithmeticError, ValueError:
         return False
     return True
 
@@ -367,7 +367,7 @@ def _dims_of(unit: str) -> Optional[Dims]:
         return (("K", 1),)
     try:
         return parse(unit).dims
-    except (UcumError, ArithmeticError, ValueError):
+    except UcumError, ArithmeticError, ValueError:
         return None
 
 
@@ -419,7 +419,7 @@ def multiply_units(unit_a: str, unit_b: str, power_b: int = 1) -> Optional[str]:
     """Symbolic product (``power_b=1``) or quotient (``power_b=-1``) of two units."""
     try:
         terms_a, terms_b = parse(unit_a).terms, parse(unit_b).terms
-    except (UcumError, ArithmeticError, ValueError):
+    except UcumError, ArithmeticError, ValueError:
         return None
     terms = dict(terms_a)
     _combine(terms, terms_b, power_b)

@@ -54,7 +54,7 @@ def _numeric(op: str, a: Any, b: Any) -> Optional[Any]:
                     return a - b
                 if op == "*":
                     return a * b
-            except (InvalidOperation, ArithmeticError):
+            except InvalidOperation, ArithmeticError:
                 return None
     if op == "+":
         return _check_integer(int(a) + int(b), a)
@@ -105,7 +105,7 @@ def _divide(a: Decimal, b: Decimal) -> Optional[Decimal]:
         ctx.prec = 28
         try:
             result = a / b
-        except (InvalidOperation, DivisionByZero, ArithmeticError):
+        except InvalidOperation, DivisionByZero, ArithmeticError:
             return None
     if result == result.to_integral_value() and result.as_tuple().exponent > -1:
         return result.quantize(Decimal("1.0"))

@@ -7,7 +7,7 @@ __author__ = "Md Nazrul Islam <email2nazrul@gmail.com>"
 
 
 class FHIR_VERSION(enum.Enum):
-    """Release:str : Version:str """
+    """Release:str : Version:str"""
 
     DEFAULT: str = "R4B"
     STU3: str = "3.0.2"
@@ -89,7 +89,7 @@ class WhereConstraintType(enum.Enum):
 
 @enum.unique
 class EngineQueryType(enum.Enum):
-    """" """
+    """ " """
 
     DDL: str = "DDL"
     DML: str = "DML"

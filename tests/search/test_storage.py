@@ -3,7 +3,6 @@
 from fhirpath.search import storage
 from fhirpath.enums import FHIR_VERSION
 
-
 __author__ = "Md Nazrul Islam <email2nazrul@gmail.com>"
 
 

@@ -93,7 +93,7 @@ def import_string(dotted_path: Text) -> type:
     class_name: Text
     try:
         module_path, class_name = dotted_path.rsplit(".", 1)
-    except (ValueError, AttributeError):
+    except ValueError, AttributeError:
         msg = f"{dotted_path} doesnt look like a module path"
         return reraise(ImportError, msg)
 
@@ -105,6 +105,7 @@ def import_string(dotted_path: Text) -> type:
         msg = f'Module "{module_path}" does not define a "{class_name}" attribute/class'
         return reraise(ImportError, msg)
     return cls
+
 
 def lookup_all_fhir_domain_resource_classes(
     fhir_release: FHIR_VERSION = FHIR_VERSION.DEFAULT,
@@ -140,7 +141,7 @@ def lookup_fhir_class(
     factory = import_string(package + ".get_fhir_model_class")
     try:
         return factory(resource_type)
-    except (KeyError, ValueError):
+    except KeyError, ValueError:
         raise LookupError(f"{resource_type} is not a valid FHIR class")
 
 

@@ -15,7 +15,6 @@ from fhirpath.search.storage import SEARCH_PARAMETERS_STORAGE
 
 from .._utils import has_internet_connection
 
-
 __author__ = "Md Nazrul Islam<email2nazrul@gmail.com>"
 
 

@@ -1,5 +1,6 @@
 # _*_ coding: utf-8 _*_
 """FHIR Specification: http://www.hl7.org/fhir/"""
+
 import os
 import pathlib
 import typing

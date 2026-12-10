@@ -246,7 +246,7 @@ class BaseTerm(ABC):
         raise NotImplementedError
 
     def __ne__(self, other):
-        """Represent != """
+        """Represent !="""
         self.__compare__(other)
         self.comparison_operator = OPERATOR.ne
 
@@ -260,7 +260,7 @@ class BaseTerm(ABC):
         return self.clone()
 
     def __le__(self, other):
-        """Represent less than le """
+        """Represent less than le"""
         self.__compare__(other)
         self.comparison_operator = OPERATOR.le
 
@@ -544,7 +544,7 @@ class InTerm(Term):
             yield term
 
     def create_term(self, value):
-        """" """
+        """ " """
         # !important to copy
         value = copy(value)
         path = copy(self.path)
@@ -676,7 +676,7 @@ class TermValue(object):
         return self.__copy__()
 
     def finalize(self, path):
-        """context: PathInfoContext """
+        """context: PathInfoContext"""
         required_not_finalized(self)
         path = IElementPath(path)
         self.value = path.context.validate_value(self.raw)

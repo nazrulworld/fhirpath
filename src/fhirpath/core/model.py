@@ -213,7 +213,7 @@ def lookup_class(type_name: str) -> Optional[type]:
         from fhir.resources import get_fhir_model_class
 
         return get_fhir_model_class(type_name)
-    except (KeyError, ValueError, LookupError, ImportError):
+    except KeyError, ValueError, LookupError, ImportError:
         return None
 
 

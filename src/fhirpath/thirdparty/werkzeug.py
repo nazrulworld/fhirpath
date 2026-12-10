@@ -1,4 +1,5 @@
 """https://github.com/pallets/werkzeug/blob/master/src/werkzeug/_compat.py"""
+
 from itertools import repeat
 
 iteritems = lambda d, *args, **kwargs: iter(d.items(*args, **kwargs))  # noqa: E731
@@ -9,7 +10,6 @@ def is_immutable(self):
 
 
 class ImmutableDictMixin(object):
-
     """Makes a :class:`dict` immutable.
 
     .. versionadded:: 0.5
@@ -60,7 +60,6 @@ class ImmutableDictMixin(object):
 
 
 class ImmutableDict(ImmutableDictMixin, dict):
-
     """An immutable :class:`dict`.
 
     .. versionadded:: 0.5

@@ -85,7 +85,7 @@ def _decimal_op(fn):
             ctx.prec = 28
             try:
                 return fn(as_decimal(number))
-            except (InvalidOperation, ArithmeticError, ValueError):
+            except InvalidOperation, ArithmeticError, ValueError:
                 return None
 
     return apply

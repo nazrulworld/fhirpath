@@ -251,7 +251,7 @@ class ElasticsearchConnectionFactory(ConnectionFactory):
         return wrapper_class.from_prepared(raw_conn)
 
     def prepare_params(self):
-        """params for elasticsearch """
+        """params for elasticsearch"""
         if not isinstance(self.url, (list, tuple)):
             urls = [self.url]
         else:

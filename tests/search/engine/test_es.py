@@ -4,7 +4,6 @@ import pytest
 
 from .dataset import DATASET_1
 
-
 __author__ = "Md Nazrul Islam <email2nazrul@gmail.com>"
 
 

@@ -55,7 +55,7 @@ def _granularity(unit: str, calendar: bool) -> Optional[Decimal]:
         return Decimal(1)
     try:
         return ucum.factor(unit)
-    except (ucum.UcumError, ArithmeticError, ValueError):
+    except ucum.UcumError, ArithmeticError, ValueError:
         return None
 
 
@@ -210,7 +210,7 @@ def multiply(
         if not parsed.dims and unit != "1":
             value = value * parsed.factor
             unit = "1"
-    except (ucum.UcumError, ArithmeticError, ValueError):
+    except ucum.UcumError, ArithmeticError, ValueError:
         pass
     return Quantity(value, unit)
 

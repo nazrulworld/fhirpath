@@ -8,7 +8,6 @@ from fhirpath.search.connectors.factory import es as ES
 from fhirpath.search.connectors.factory import pg
 from tests._utils import IS_TRAVIS
 
-
 __author__ = "Md Nazrul Islam <email2nazrul@gmail.com>"
 
 

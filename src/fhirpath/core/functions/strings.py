@@ -257,7 +257,7 @@ def decode(call: Call):
         else:
             return []
         return [data.decode("utf-8")]
-    except (binascii.Error, ValueError, UnicodeDecodeError):
+    except binascii.Error, ValueError, UnicodeDecodeError:
         return []
 
 

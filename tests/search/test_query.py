@@ -17,7 +17,6 @@ from fhirpath.search.fql import sort_
 
 from .._utils import load_organizations_data
 
-
 __author__ = "Md Nazrul Islam<email2nazrul@gmail.com>"
 
 
@@ -62,7 +61,7 @@ async def test_async_fetch_all(es_data, async_engine):
 
 
 def test_exists_query(es_data, engine):
-    """ enteredDate"""
+    """enteredDate"""
     builder = Q_(resource="ChargeItem", engine=engine)
     builder = builder.where(exists_("ChargeItem.enteredDate"))
 

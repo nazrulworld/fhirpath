@@ -10,7 +10,7 @@ from fhirpath.enums import EngineQueryType
 from .exceptions import ConstraintNotSatisfied, ValidationError
 from .model import Model
 from fhirpath.thirdparty import Proxy
-from .utils import  builder
+from .utils import builder
 from ..enums import FHIR_VERSION
 
 from .constraints import required_finalized, required_not_finalized
@@ -452,7 +452,7 @@ class QueryResult(ABC):
         return self.count() == 0
 
     def __len__(self) -> int:
-        """ Returns the number of resources matching the query"""
+        """Returns the number of resources matching the query"""
         return self.count()
 
     def OFF__getitem__(self, key):

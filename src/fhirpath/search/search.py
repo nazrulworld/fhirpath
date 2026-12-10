@@ -913,7 +913,7 @@ class Search(object):
         try:
             source_context = SearchContext(self.context.engine, source_type)
             self._has_reference_param(source_context, ref_name, resource_type)
-        except (ValidationError, KeyError, AttributeError):
+        except ValidationError, KeyError, AttributeError:
             return False
         return True
 

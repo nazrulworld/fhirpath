@@ -111,7 +111,7 @@ def import_string(dotted_path: Text) -> type:
     class_name: Text
     try:
         module_path, class_name = dotted_path.rsplit(".", 1)
-    except (ValueError, AttributeError):
+    except ValueError, AttributeError:
         msg = f"{dotted_path} doesnt look like a module path"
         return reraise(ImportError, msg)
 
