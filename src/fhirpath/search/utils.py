@@ -30,6 +30,7 @@ from fhirpath.thirdparty import Proxy
 
 from ..core.model import class_fields
 from ..enums import FHIR_VERSION
+from ..json import json_dumps, json_loads  # noqa: F401
 from ..utils import (  # noqa: F401  (re-exported, historically defined here)
     CONTAINS_PY_PACKAGE,
     expand_path,
@@ -38,7 +39,6 @@ from ..utils import (  # noqa: F401  (re-exported, historically defined here)
     lookup_fhir_class_path,
 )
 from .interfaces import IPathInfoContext
-from ..json import json_dumps, json_loads  # noqa: F401
 from .storage import PATH_INFO_STORAGE
 
 if TYPE_CHECKING:
@@ -111,7 +111,7 @@ def import_string(dotted_path: Text) -> type:
     class_name: Text
     try:
         module_path, class_name = dotted_path.rsplit(".", 1)
-    except (ValueError, AttributeError):
+    except ValueError, AttributeError:
         msg = f"{dotted_path} doesnt look like a module path"
         return reraise(ImportError, msg)
 
@@ -259,7 +259,7 @@ class FHIRTypeInfo:
         return "<FHIRTypeInfo %s (%s)>" % (self.name, self.fhir_release.name)
 
 
-_TEMPORAL_ADAPTERS = {
+_TEMPORAL_ADAPTERS: Dict[str, TypeAdapter] = {
     "date": TypeAdapter(datetime.date),
     "dateTime": TypeAdapter(datetime.datetime),
     "instant": TypeAdapter(datetime.datetime),
@@ -288,7 +288,7 @@ def _parse_search_temporal(type_name: str, value: str) -> Any:
 
 def _field_annotation(model_class: Type["FHIRAbstractModel"], attr: str) -> Any:
     """Item annotation of a model field (Optional[...] and List[...] removed)."""
-    annotation = model_class.model_fields[attr].annotation
+    annotation: Any = model_class.model_fields[attr].annotation
     while True:
         origin = typing.get_origin(annotation)
         if origin is Union or origin is types.UnionType:
@@ -502,8 +502,8 @@ class BundleWrapper:
         url: URL,
         bundle_type="searchset",
         *,
-        base_url: URL = None,
-        init_data: Dict[str, Any] = None,
+        base_url: Optional[URL] = None,
+        init_data: Optional[Dict[str, Any]] = None,
     ):
         """ """
         self.fhir_version = engine.fhir_release

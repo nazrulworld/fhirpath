@@ -1,6 +1,5 @@
 from tests._utils import DOC_TYPE
 
-
 DATASET_1 = {
     "_type": DOC_TYPE,
     "_source": {

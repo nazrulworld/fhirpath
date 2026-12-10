@@ -1,5 +1,6 @@
 # _*_ coding: utf-8 _*_
 """Command line interface (``fhirpath`` / ``python -m fhirpath``)."""
+
 import subprocess
 import sys
 

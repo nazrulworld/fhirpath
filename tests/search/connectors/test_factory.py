@@ -5,7 +5,6 @@ from elasticsearch import Elasticsearch
 from fhirpath.search.connectors import make_url
 from fhirpath.search.connectors.factory import es as ES
 
-
 __author__ = "Md Nazrul Islam <email2nazrul@gmail.com>"
 
 

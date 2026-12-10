@@ -1,24 +1,19 @@
 # _*_ coding: utf-8 _*_
 import re
 from urllib.parse import urlencode
-from pytest import raises
+
 import pytest
-from fhirpath import Q_
-from fhirpath.enums import FHIR_VERSION
-from fhirpath.enums import OPERATOR
-from fhirpath.enums import MatchType
-from fhirpath.enums import SortOrderType
-from fhirpath.search.interfaces.fql import IGroupTerm
-from fhirpath.search.search import Search
-from fhirpath.search.search import AsyncSearch
-from fhirpath.search.search import SearchContext
-from fhirpath.search.exceptions import ValidationError
-
-from fhir.resources.R4B.patient import Patient
-from fhir.resources.R4B.observation import Observation
-from fhir.resources.R4B.practitioner import Practitioner
 from fhir.resources.R4B.medicationrequest import MedicationRequest
+from fhir.resources.R4B.observation import Observation
+from fhir.resources.R4B.patient import Patient
+from fhir.resources.R4B.practitioner import Practitioner
+from pytest import raises
 
+from fhirpath import Q_
+from fhirpath.enums import FHIR_VERSION, OPERATOR, MatchType, SortOrderType
+from fhirpath.search.exceptions import ValidationError
+from fhirpath.search.interfaces.fql import IGroupTerm
+from fhirpath.search.search import AsyncSearch, Search, SearchContext
 
 __author__ = "Md Nazrul Islam<email2nazrul@gmail.com>"
 
@@ -688,11 +683,21 @@ def test_search_identifier_modifier(es_data, engine):
     # [param-ref]:identifier=[system]|[value]: the value of [code] matches an
     # reference.identifier.value, and the value of [system] matches the system
     # property of the Identifier
-    params = (("subject:identifier", "CPR|240365-0002",),)
+    params = (
+        (
+            "subject:identifier",
+            "CPR|240365-0002",
+        ),
+    )
     bundle = Search(search_context, params=params)()
     assert bundle.total == 1
 
-    params = (("subject:identifier", "CPR|123456789",),)
+    params = (
+        (
+            "subject:identifier",
+            "CPR|123456789",
+        ),
+    )
     bundle = Search(search_context, params=params)()
     assert bundle.total == 0
 
@@ -710,7 +715,12 @@ def test_search_identifier_modifier(es_data, engine):
 
     # [param-ref]:identifier=[system]|: any element where the value of [system] matches
     # the system property of the Identifier
-    params = (("subject:identifier", "CPR|",),)
+    params = (
+        (
+            "subject:identifier",
+            "CPR|",
+        ),
+    )
     bundle = Search(search_context, params=params)()
     assert bundle.total == 1
 
@@ -751,7 +761,10 @@ def test_search_negative_address(es_data, engine):
     bundle = fhir_search()
     assert bundle.total == 0
     params = (
-        ("_profile:not", "urn:oid:002.160,urn:oid:002.260,http://hl7.org/fhir/Other",),
+        (
+            "_profile:not",
+            "urn:oid:002.160,urn:oid:002.260,http://hl7.org/fhir/Other",
+        ),
     )
     fhir_search = Search(search_context, params=params)
     bundle = fhir_search()
@@ -1284,7 +1297,7 @@ async def test_async_search_revinclude(es_data, async_engine):
 
 
 def test_search_fhirpath_reference_analyzer(es_data, engine):
-    """ References need to be indexed in a special way in order to be found"""
+    """References need to be indexed in a special way in order to be found"""
     search_context = SearchContext(engine, "Observation")
 
     # search Normal

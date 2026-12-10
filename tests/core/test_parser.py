@@ -1,12 +1,15 @@
 # _*_ coding: utf-8 _*_
 """Strict parsing of the FHIRPath 3.0.0 grammar into the AST."""
 
+import copy
+import pickle
 from decimal import Decimal
 
 import pytest
 
 from fhirpath.core import ast
 from fhirpath.core.ast import unescape
+from fhirpath.core.evaluation import EvaluationError
 from fhirpath.core.parser import FHIRPathSyntaxError, parse
 from fhirpath.core.types import (
     FPDate,
@@ -169,3 +172,19 @@ def test_invalid_unicode_escape(expression):
 
 def test_parse_is_cached():
     assert parse("name.given") is parse("name.given")
+
+
+@pytest.mark.parametrize("copier", [copy.copy, lambda e: pickle.loads(pickle.dumps(e))])
+def test_errors_survive_pickle_and_copy(copier):
+    """Exceptions pass every constructor argument to ``Exception.__init__`` (flake8
+    B042), so ``pickle`` and ``copy`` can rebuild them - e.g. a syntax error raised
+    in a worker process. ``FHIRPathSyntaxError`` used to fail with ``TypeError``."""
+    syntax = copier(FHIRPathSyntaxError("bad token", "a..b", 1, 3))
+    assert (str(syntax), syntax.expression, syntax.line, syntax.column) == (
+        "bad token (in 'a..b')",
+        "a..b",
+        1,
+        3,
+    )
+    evaluation = copier(EvaluationError("boom", "a.b"))
+    assert (str(evaluation), evaluation.expression) == ("boom (in 'a.b')", "a.b")

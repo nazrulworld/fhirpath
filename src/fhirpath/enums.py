@@ -1,20 +1,20 @@
 # _*_ coding: utf-8 _*_
 import enum
 import operator
-from typing import Any, Callable
+from typing import Any
 
 __author__ = "Md Nazrul Islam <email2nazrul@gmail.com>"
 
 
 class FHIR_VERSION(enum.Enum):
-    """Release:str : Version:str """
+    """Release:str : Version:str"""
 
-    DEFAULT: str = "R4B"
-    STU3: str = "3.0.2"
-    R4: str = "4.0.1"
-    R4B: str = "4.3.0"
-    DSTU2: str = "1.0.2"
-    R5: str = "5.0.0"
+    DEFAULT = "R4B"
+    STU3 = "3.0.2"
+    R4 = "4.0.1"
+    R4B = "4.3.0"
+    DSTU2 = "1.0.2"
+    R5 = "5.0.0"
 
     @staticmethod
     def normalize(item):
@@ -45,34 +45,34 @@ class FHIR_VERSION(enum.Enum):
 class SortOrderType(enum.Enum):
     """ """
 
-    ASC: str = "asc"
-    DESC: str = "desc"
+    ASC = "asc"
+    DESC = "desc"
 
 
 @enum.unique
 class MatchType(enum.Enum):
     """ """
 
-    ANY: str = "ANY"
-    ALL: str = "ALL"
-    ONE: str = "ONE"
-    NONE: str = "NONE"
+    ANY = "ANY"
+    ALL = "ALL"
+    ONE = "ONE"
+    NONE = "NONE"
 
 
 @enum.unique
 class TermMatchType(enum.Enum):
     """ """
 
-    EXACT: str = "EXACT"
-    STARTWITH: str = "STARTWITH"
-    ENDWITH: str = "ENDWITH"
-    FULLTEXT: str = "FULLTEXT"
+    EXACT = "EXACT"
+    STARTWITH = "STARTWITH"
+    ENDWITH = "ENDWITH"
+    FULLTEXT = "FULLTEXT"
 
 
 @enum.unique
 class GroupType(enum.Enum):
-    DECOUPLED: str = "DECOUPLED"
-    COUPLED: str = "COUPLED"
+    DECOUPLED = "DECOUPLED"
+    COUPLED = "COUPLED"
 
 
 @enum.unique
@@ -80,20 +80,20 @@ class WhereConstraintType(enum.Enum):
     """ """
 
     # normal key, value conditional
-    T1: str = "T1"
+    T1 = "T1"
     # constraint certain FHIR Resource type
-    T2: str = "T2"
+    T2 = "T2"
     # complex constraint with subpath
-    T3: str = "T3"
+    T3 = "T3"
 
 
 @enum.unique
 class EngineQueryType(enum.Enum):
-    """" """
+    """ " """
 
-    DDL: str = "DDL"
-    DML: str = "DML"
-    COUNT: str = "COUNT"
+    DDL = "DDL"
+    DML = "DML"
+    COUNT = "COUNT"
 
 
 def sa(a: Any, b: Any) -> Any:
@@ -127,22 +127,22 @@ class OPERATOR(enum.Enum):
     """ """
 
     # built-in
-    eq: Callable = operator.eq
-    ne: Callable = operator.ne
-    le: Callable = operator.le
-    lt: Callable = operator.lt
-    ge: Callable = operator.ge
-    gt: Callable = operator.gt
-    pos: Callable = operator.pos
-    neg: Callable = operator.neg
-    contains: Callable = operator.contains
-    concat: Callable = operator.concat
-    sub: Callable = operator.sub
-    xor: Callable = operator.xor
-    or_: Callable = operator.or_
-    and_: Callable = operator.and_
-    not_: Callable = operator.not_
+    eq = operator.eq
+    ne = operator.ne
+    le = operator.le
+    lt = operator.lt
+    ge = operator.ge
+    gt = operator.gt
+    pos = operator.pos
+    neg = operator.neg
+    contains = operator.contains
+    concat = operator.concat
+    sub = operator.sub
+    xor = operator.xor
+    or_ = operator.or_
+    and_ = operator.and_
+    not_ = operator.not_
     # custom (FHIR)
-    ap: Callable = ap
-    sa: Callable = sa
-    eb: Callable = eb
+    ap = ap
+    sa = sa
+    eb = eb

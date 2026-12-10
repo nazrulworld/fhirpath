@@ -2,6 +2,7 @@
 """Function catalog (spec examples and edge cases)."""
 
 from decimal import Decimal
+from typing import Any, List
 
 import pytest
 
@@ -10,7 +11,9 @@ from fhirpath.core.context import Terminology
 
 __author__ = "Md Nazrul Islam <email2nazrul@gmail.com>"
 
-T, F, E = [True], [False], []
+T: List[Any] = [True]
+F: List[Any] = [False]
+E: List[Any] = []
 
 PATIENT = {
     "resourceType": "Patient",
@@ -250,7 +253,9 @@ def test_conversion_errors_on_many():
         ("'abc'.matchesFull('a.c')", T),
         ("'a\nb'.matches('a.b')", T),
         (
-            "'11/30/1972'.replaceMatches('\\\\b(?<month>\\\\d{1,2})/(?<day>\\\\d{1,2})/(?<year>\\\\d{2,4})\\\\b', '${day}-${month}-${year}')",
+            "'11/30/1972'.replaceMatches("
+            "'\\\\b(?<month>\\\\d{1,2})/(?<day>\\\\d{1,2})/(?<year>\\\\d{2,4})\\\\b', "
+            "'${day}-${month}-${year}')",
             ["30-11-1972"],
         ),
         ("'abc123'.replaceMatches('[0-9]', '-')", ["abc---"]),
@@ -507,7 +512,10 @@ def test_terminology_hook():
         )
         == T
     )
-    coding = "Coding { system: 's', code: 'parent' }.subsumes(Coding { system: 's', code: 'child' })"
+    coding = (
+        "Coding { system: 's', code: 'parent' }"
+        ".subsumes(Coding { system: 's', code: 'child' })"
+    )
     assert ev(coding, terminology=Codes()) == T
     with pytest.raises(EvaluationError):
         ev("gender.memberOf('http://x')", patient)
@@ -517,7 +525,8 @@ def test_instance_selector():
     assert ev("Coding { system: 'http://x', code: 'a' }.code") == ["a"]
     assert (
         ev(
-            "Coding { system: 'http://x', code: 'a' } ~ Coding { system: 'http://x', code: 'a', display: 'A' }"
+            "Coding { system: 'http://x', code: 'a' } ~ "
+            "Coding { system: 'http://x', code: 'a', display: 'A' }"
         )
         == T
     )

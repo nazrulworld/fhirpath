@@ -8,6 +8,7 @@ Usage::
     fhirpath --init-setup=R4,STU3
     fhirpath -I R4
 """
+
 import sys
 from typing import List, Optional
 

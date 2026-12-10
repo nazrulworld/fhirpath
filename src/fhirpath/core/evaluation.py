@@ -10,8 +10,10 @@ class EvaluationError(Exception):
     ``expression`` is the (sub-)expression being evaluated when the error occurred.
     """
 
-    def __init__(self, msg: str, expression: str = ""):
-        Exception.__init__(self, msg)
+    def __init__(self, msg: str, expression: str = "", *details: object):
+        # every argument goes to Exception.args, so pickle and copy can rebuild
+        # the error (subclasses pass their extra fields as ``details``)
+        super().__init__(msg, expression, *details)
         self.msg = msg
         self.expression = expression
 

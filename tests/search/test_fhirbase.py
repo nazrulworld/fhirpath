@@ -4,7 +4,6 @@ from psycopg2.extras import DictCursor
 
 from .._utils import IS_TRAVIS
 
-
 __author__ = "Md Nazrul Islam<email2nazrul@gmail.com>"
 
 

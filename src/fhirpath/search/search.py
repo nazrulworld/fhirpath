@@ -14,6 +14,7 @@ from typing import (
     Tuple,
     Type,
     Union,
+    cast,
 )
 from urllib.parse import unquote_plus
 from warnings import warn
@@ -24,7 +25,6 @@ from zope.interface import implementer
 from fhirpath.core import ast as fhirpath_ast
 from fhirpath.core.parser import FHIRPathSyntaxError
 from fhirpath.core.parser import parse as fhirpath_parse
-from fhirpath.search.engine import EngineResult, EngineResultBody, EngineResultHeader
 from fhirpath.enums import (
     FHIR_VERSION,
     GroupType,
@@ -32,17 +32,18 @@ from fhirpath.enums import (
     SortOrderType,
     WhereConstraintType,
 )
+from fhirpath.search.engine import EngineResult, EngineResultBody, EngineResultHeader
 from fhirpath.search.exceptions import ValidationError
-from fhirpath.search.fhirspec.expression import (
-    UnsupportedExpression,
-    component_paths,
-)
 from fhirpath.search.fhirspec import (
     FHIRSearchSpecFactory,
     ResourceSearchParameterDefinition,
     SearchParameter,
     lookup_fhir_resource_spec,
     search_param_prefixes,
+)
+from fhirpath.search.fhirspec.expression import (
+    UnsupportedExpression,
+    component_paths,
 )
 from fhirpath.search.fql import (
     G_,
@@ -139,7 +140,7 @@ def reference_targets(search_param: SearchParameter) -> List[str]:
     definitions list every target of every base (``clinical-patient`` targets
     Patient and Group) while the expression for one base may only allow some
     (``Encounter.subject.where(resolve() is Patient)``)."""
-    targets = list(search_param.target or [])
+    targets: List[str] = list(search_param.target or [])
     if not search_param.expression:
         return targets
     try:
@@ -297,13 +298,15 @@ class SearchContext(object):
         return [
             f"{parent_path}.{field_name}"
             for field_name, field in model_class.model_fields.items()
-            if (field.json_schema_extra or {}).get("one_of_many") == name
+            if isinstance(field.json_schema_extra, dict)
+            and field.json_schema_extra.get("one_of_many") == name
         ]
 
     @staticmethod
     def _search_param_type_path(path: ElementPath, search_param: SearchParameter):
         """``CodeableReference`` (R4B+) is searched on ``.concept`` by token and on
         ``.reference`` by reference parameters."""
+        assert path.context is not None
         type_info = path.context.get_real_type_class()
         if getattr(type_info, "fhir_type_name", None) and (
             type_info.fhir_type_name() == "CodeableReference"
@@ -325,7 +328,7 @@ class SearchContext(object):
         except IndexError:
             modifier_ = None
 
-        normalized_params: List[Tuple[ElementPath, str, Optional[str]]] = []
+        normalized_params: List[Any] = []  # (path, value, modifier) or AnyOf
         search_params_def = self._get_search_param_definitions(param_name_)
 
         for sp in search_params_def:
@@ -741,7 +744,8 @@ class Search(object):
         maps each resource type to the ids that satisfy all of them (empty when
         none can match)."""
         results: Optional[Dict[str, Set[str]]] = None
-        for param_name, value in self.result_params.get("_has", []):
+        has_params = cast(List[Tuple[str, str]], self.result_params.get("_has", []))
+        for param_name, value in has_params:
             references = yield from self.reverse_chain(param_name, value)
             found: Dict[str, Set[str]] = {}
             for reference in references:
@@ -913,7 +917,7 @@ class Search(object):
         try:
             source_context = SearchContext(self.context.engine, source_type)
             self._has_reference_param(source_context, ref_name, resource_type)
-        except (ValidationError, KeyError, AttributeError):
+        except ValidationError, KeyError, AttributeError:
             return False
         return True
 
@@ -2177,8 +2181,8 @@ class AsyncSearch(Search):
 
 def fhir_search(
     context: SearchContext,
-    query_string: str = None,
-    params: Union[Dict[str, str], Tuple[Tuple[str, str]]] = None,
+    query_string: Optional[str] = None,
+    params: Optional[Union[Dict[str, str], Tuple[Tuple[str, str], ...]]] = None,
     response_as_dict: bool = False,
 ):
     """ """

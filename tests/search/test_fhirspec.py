@@ -4,17 +4,14 @@ import pathlib
 import shutil
 
 import pytest
-from fhirspec import Configuration
-from fhirspec import FHIRSpec
+from fhirspec import Configuration, FHIRSpec
 
 from fhirpath.enums import FHIR_VERSION
-from fhirpath.search.fhirspec import FHIRSearchSpecFactory
-from fhirpath.search.fhirspec import FhirSpecFactory
+from fhirpath.search.fhirspec import FHIRSearchSpecFactory, FhirSpecFactory
 from fhirpath.search.fhirspec.downloader import download_and_extract
 from fhirpath.search.storage import SEARCH_PARAMETERS_STORAGE
 
 from .._utils import has_internet_connection
-
 
 __author__ = "Md Nazrul Islam<email2nazrul@gmail.com>"
 
@@ -118,8 +115,9 @@ def test_fhir_search_spec():
 
 def test_lookup_fhir_resource_spec():
     """ """
-    from fhirpath.search.fhirspec import lookup_fhir_resource_spec
     from fhirspec import FHIRStructureDefinition
+
+    from fhirpath.search.fhirspec import lookup_fhir_resource_spec
 
     spec = lookup_fhir_resource_spec("Patient", False, FHIR_VERSION.R4)
     assert spec is not None

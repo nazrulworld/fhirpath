@@ -18,7 +18,7 @@ import typing
 import uuid
 from decimal import Decimal
 from functools import lru_cache
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Tuple, cast
 
 from fhir_core.fhirabstractmodel import FHIRAbstractModel
 
@@ -187,7 +187,7 @@ def class_fields(
     """-> (element name -> meta, choice base name -> metas) for a model class."""
     fields: Dict[str, FieldMeta] = {}
     choices: Dict[str, List[FieldMeta]] = {}
-    for attr, info in klass.model_fields.items():
+    for attr, info in cast(Any, klass).model_fields.items():  # a pydantic model
         if attr in _SKIP_FIELDS or attr.endswith("__ext"):
             continue
         extra = info.json_schema_extra or {}
@@ -213,7 +213,7 @@ def lookup_class(type_name: str) -> Optional[type]:
         from fhir.resources import get_fhir_model_class
 
         return get_fhir_model_class(type_name)
-    except (KeyError, ValueError, LookupError, ImportError):
+    except ValueError, LookupError, ImportError:  # LookupError covers KeyError
         return None
 
 
@@ -273,7 +273,7 @@ class Node:
         self.parent = parent
         self.index = index
         self.ext = ext
-        self._children = None
+        self._children: Optional[List[Node]] = None
         if isinstance(value, FHIRAbstractModel):
             # keep a declared class the value does not specialise (e.g. the
             # FHIRPrimitiveExtension holder of a primitive's id/extension)
@@ -313,8 +313,9 @@ class Node:
     def type_names(self) -> List[str]:
         """Own FHIR type and FHIR supertypes, most specific first."""
         if self.is_primitive:
-            names = [self.type_name]
-            parent = PRIMITIVE_PARENTS.get(self.type_name)
+            type_name = cast(str, self.type_name)  # in PRIMITIVE_TYPES, so not None
+            names = [type_name]
+            parent = PRIMITIVE_PARENTS.get(type_name)
             while parent:
                 names.append(parent)
                 parent = PRIMITIVE_PARENTS.get(parent)
@@ -338,7 +339,7 @@ class Node:
         return ".".join(reversed(parts))
 
     def resource_node(self) -> Optional["Node"]:
-        node = self
+        node: Optional[Node] = self
         while node is not None:
             if node.is_resource:
                 return node
@@ -465,7 +466,7 @@ class Node:
     def to_system(self) -> Any:
         """The System value of a primitive / Quantity node, else ``self``."""
         if self.is_primitive:
-            return primitive_to_system(self.value, self.type_name)
+            return primitive_to_system(self.value, cast(str, self.type_name))
         if self.type_name in QUANTITY_TYPES:
             return quantity_to_system(self)
         return self
