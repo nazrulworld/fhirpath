@@ -2,10 +2,10 @@
 """FHIRPath evaluator over :mod:`fhirpath.core.ast` trees."""
 
 from decimal import Decimal
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from . import ast
-from .context import EvalContext, Environment
+from .context import Environment, EvalContext
 from .evaluation import EvaluationError
 from .functions import FUNCTIONS, Call, Chain
 from .model import Node
@@ -305,7 +305,7 @@ class Engine:
             return [] if right is MISSING else [right]
         return [True] if right is True else []
 
-    _dispatch = {
+    _dispatch: Dict[type, Callable[..., Any]] = {
         ast.Literal: _literal,
         ast.ExternalConstant: _external,
         ast.Indexer: _indexer,
@@ -329,7 +329,8 @@ def _wrap(value: Any) -> Any:
 
 def _root_resource(node: Node) -> Node:
     """The outermost resource (container of contained resources)."""
-    current, top = node, node
+    current: Optional[Node] = node
+    top = node
     while current is not None:
         if current.is_resource:
             top = current

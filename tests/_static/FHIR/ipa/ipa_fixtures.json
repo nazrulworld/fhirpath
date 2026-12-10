@@ -1,0 +1,792 @@
+{
+ "description": "IPA search fixtures (spec 002 Appendix A). Each entry holds the complete resource plus the fhirbase ts/txid columns; loaders move id, resourceType and meta.lastUpdated/versionId into columns.",
+ "entries": [
+  {
+   "ts": "2025-01-01T00:00:00Z",
+   "txid": 1000,
+   "resource": {
+    "resourceType": "Patient",
+    "id": "pa",
+    "active": true,
+    "identifier": [
+     {
+      "system": "http://a",
+      "value": "1"
+     },
+     {
+      "system": "http://b",
+      "value": "2"
+     }
+    ],
+    "name": [
+     {
+      "use": "official",
+      "family": "Hansen",
+      "given": [
+       "Anne",
+       "Marie"
+      ]
+     }
+    ],
+    "gender": "female",
+    "birthDate": "1980-05-01"
+   }
+  },
+  {
+   "ts": "2025-01-02T01:00:00Z",
+   "txid": 1001,
+   "resource": {
+    "resourceType": "Patient",
+    "id": "pb",
+    "active": true,
+    "identifier": [
+     {
+      "system": "http://b",
+      "value": "1"
+     },
+     {
+      "system": "http://a",
+      "value": "2"
+     }
+    ],
+    "name": [
+     {
+      "family": "Sørensen",
+      "given": [
+       "Jens"
+      ]
+     }
+    ],
+    "gender": "male",
+    "birthDate": "1975-12-24"
+   }
+  },
+  {
+   "ts": "2025-01-03T02:00:00Z",
+   "txid": 1002,
+   "resource": {
+    "resourceType": "Patient",
+    "id": "pc",
+    "active": false,
+    "identifier": [
+     {
+      "system": "http://c",
+      "value": "3"
+     }
+    ],
+    "name": [
+     {
+      "text": "Lena Straße",
+      "family": "Straße",
+      "given": [
+       "Lena"
+      ]
+     }
+    ],
+    "gender": "female",
+    "birthDate": "1990"
+   }
+  },
+  {
+   "ts": "2025-01-04T03:00:00Z",
+   "txid": 1003,
+   "resource": {
+    "resourceType": "Patient",
+    "id": "pd",
+    "identifier": [
+     {
+      "system": "http://d",
+      "value": "4"
+     }
+    ],
+    "name": [
+     {
+      "family": "Hanssen",
+      "given": [
+       "Bo"
+      ]
+     },
+     {
+      "family": "Berg",
+      "given": [
+       "Anne"
+      ]
+     }
+    ],
+    "gender": "female",
+    "birthDate": "1980-05-15"
+   }
+  },
+  {
+   "ts": "2025-01-05T04:00:00Z",
+   "txid": 1004,
+   "resource": {
+    "resourceType": "Observation",
+    "id": "o1",
+    "status": "final",
+    "subject": {
+     "reference": "Patient/pa"
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "8867-4",
+       "display": "Heart rate"
+      }
+     ]
+    },
+    "effectivePeriod": {
+     "start": "2024-01-01",
+     "end": "2024-01-31"
+    }
+   }
+  },
+  {
+   "ts": "2025-01-06T05:00:00Z",
+   "txid": 1005,
+   "resource": {
+    "resourceType": "Observation",
+    "id": "o2",
+    "status": "preliminary",
+    "subject": {
+     "reference": "Patient/pa"
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2339-0",
+       "display": "Glucose"
+      }
+     ]
+    },
+    "effectiveDateTime": "2023-06-01T10:00:00+02:00"
+   }
+  },
+  {
+   "ts": "2025-01-07T06:00:00Z",
+   "txid": 1006,
+   "resource": {
+    "resourceType": "Observation",
+    "id": "o3",
+    "status": "final",
+    "subject": {
+     "reference": "Patient/pb"
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "8867-4",
+       "display": "Heart rate"
+      }
+     ]
+    },
+    "effectiveDateTime": "2024-02-01"
+   }
+  },
+  {
+   "ts": "2025-01-08T07:00:00Z",
+   "txid": 1007,
+   "resource": {
+    "resourceType": "Observation",
+    "id": "o4",
+    "status": "final",
+    "subject": {
+     "reference": "Patient/pa"
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "code": "vital-signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "8310-5",
+       "display": "Body temperature"
+      }
+     ]
+    },
+    "effectiveDateTime": "2024-03-01T08:30:00Z"
+   }
+  },
+  {
+   "ts": "2025-01-09T08:00:00Z",
+   "txid": 1008,
+   "resource": {
+    "resourceType": "Condition",
+    "id": "c1",
+    "subject": {
+     "reference": "Patient/pa"
+    },
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "verificationStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+       "code": "confirmed"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+        "code": "problem-list-item"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "38341003",
+       "display": "Hypertension"
+      }
+     ]
+    },
+    "onsetDateTime": "2020-01-01"
+   }
+  },
+  {
+   "ts": "2025-01-10T09:00:00Z",
+   "txid": 1009,
+   "resource": {
+    "resourceType": "Condition",
+    "id": "c2",
+    "subject": {
+     "reference": "Patient/pa"
+    },
+    "verificationStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+       "code": "provisional"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+        "code": "encounter-diagnosis"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "44054006",
+       "display": "Diabetes"
+      }
+     ]
+    },
+    "onsetPeriod": {
+     "start": "2019-01-01",
+     "end": "2019-06-30"
+    }
+   }
+  },
+  {
+   "ts": "2025-01-11T10:00:00Z",
+   "txid": 1010,
+   "resource": {
+    "resourceType": "Condition",
+    "id": "c3",
+    "subject": {
+     "reference": "Patient/pb"
+    },
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "resolved"
+      }
+     ]
+    },
+    "verificationStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+       "code": "confirmed"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+        "code": "problem-list-item"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "38341003",
+       "display": "Hypertension"
+      }
+     ]
+    },
+    "onsetDateTime": "2015-03-10"
+   }
+  },
+  {
+   "ts": "2025-01-12T11:00:00Z",
+   "txid": 1011,
+   "resource": {
+    "resourceType": "AllergyIntolerance",
+    "id": "a1",
+    "patient": {
+     "reference": "Patient/pa"
+    },
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "227493005",
+       "display": "Cashew nuts"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "ts": "2025-01-13T12:00:00Z",
+   "txid": 1012,
+   "resource": {
+    "resourceType": "AllergyIntolerance",
+    "id": "a2",
+    "patient": {
+     "reference": "Patient/pb"
+    },
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+       "code": "inactive"
+      }
+     ]
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "227493005",
+       "display": "Cashew nuts"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "ts": "2025-01-14T13:00:00Z",
+   "txid": 1013,
+   "resource": {
+    "resourceType": "DocumentReference",
+    "id": "d1",
+    "status": "current",
+    "subject": {
+     "reference": "Patient/pa"
+    },
+    "type": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "34133-9",
+       "display": "Summary of episode note"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://hl7.org/fhir/us/core/CodeSystem/us-core-documentreference-category",
+        "code": "clinical-note"
+       }
+      ]
+     }
+    ],
+    "date": "2024-01-10T09:00:00Z",
+    "content": [
+     {
+      "attachment": {
+       "contentType": "application/pdf",
+       "url": "Binary/b1"
+      }
+     }
+    ],
+    "context": {
+     "period": {
+      "start": "2024-01-01",
+      "end": "2024-01-05"
+     }
+    }
+   }
+  },
+  {
+   "ts": "2025-01-15T14:00:00Z",
+   "txid": 1014,
+   "resource": {
+    "resourceType": "DocumentReference",
+    "id": "d2",
+    "status": "superseded",
+    "subject": {
+     "reference": "Patient/pb"
+    },
+    "type": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "18842-5",
+       "display": "Discharge summary"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://hl7.org/fhir/us/core/CodeSystem/us-core-documentreference-category",
+        "code": "clinical-note"
+       }
+      ]
+     }
+    ],
+    "date": "2022-07-01T12:00:00Z",
+    "content": [
+     {
+      "attachment": {
+       "contentType": "text/plain",
+       "url": "Binary/b2"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "ts": "2025-01-16T15:00:00Z",
+   "txid": 1015,
+   "resource": {
+    "resourceType": "Immunization",
+    "id": "i1",
+    "status": "completed",
+    "patient": {
+     "reference": "Patient/pa"
+    },
+    "vaccineCode": {
+     "coding": [
+      {
+       "system": "http://hl7.org/fhir/sid/cvx",
+       "code": "208"
+      }
+     ]
+    },
+    "occurrenceDateTime": "2021-04-01"
+   }
+  },
+  {
+   "ts": "2025-01-17T16:00:00Z",
+   "txid": 1016,
+   "resource": {
+    "resourceType": "Immunization",
+    "id": "i2",
+    "status": "not-done",
+    "patient": {
+     "reference": "Patient/pb"
+    },
+    "vaccineCode": {
+     "coding": [
+      {
+       "system": "http://hl7.org/fhir/sid/cvx",
+       "code": "208"
+      }
+     ]
+    },
+    "occurrenceDateTime": "2021-05-01"
+   }
+  },
+  {
+   "ts": "2025-01-18T17:00:00Z",
+   "txid": 1017,
+   "resource": {
+    "resourceType": "Medication",
+    "id": "m1",
+    "code": {
+     "coding": [
+      {
+       "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+       "code": "197361"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "ts": "2025-01-19T18:00:00Z",
+   "txid": 1018,
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "id": "mr1",
+    "status": "active",
+    "intent": "order",
+    "subject": {
+     "reference": "Patient/pa"
+    },
+    "medicationReference": {
+     "reference": "Medication/m1"
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+        "code": "outpatient"
+       }
+      ]
+     }
+    ],
+    "authoredOn": "2024-01-15"
+   }
+  },
+  {
+   "ts": "2025-01-20T19:00:00Z",
+   "txid": 1019,
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "id": "mr2",
+    "status": "stopped",
+    "intent": "plan",
+    "subject": {
+     "reference": "Patient/pa"
+    },
+    "medicationCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+       "code": "1049221"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+        "code": "community"
+       }
+      ]
+     }
+    ],
+    "authoredOn": "2022-11-02"
+   }
+  },
+  {
+   "ts": "2025-01-21T20:00:00Z",
+   "txid": 1020,
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "id": "mr3",
+    "status": "active",
+    "intent": "order",
+    "subject": {
+     "reference": "Patient/pb"
+    },
+    "medicationReference": {
+     "reference": "Medication/m1"
+    },
+    "authoredOn": "2024-01-20"
+   }
+  },
+  {
+   "ts": "2025-01-22T21:00:00Z",
+   "txid": 1021,
+   "resource": {
+    "resourceType": "MedicationStatement",
+    "id": "ms1",
+    "status": "active",
+    "subject": {
+     "reference": "Patient/pa"
+    },
+    "medicationReference": {
+     "reference": "Medication/m1"
+    }
+   }
+  },
+  {
+   "ts": "2025-01-23T22:00:00Z",
+   "txid": 1022,
+   "resource": {
+    "resourceType": "MedicationStatement",
+    "id": "ms2",
+    "status": "completed",
+    "subject": {
+     "reference": "Patient/pb"
+    },
+    "medicationCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+       "code": "1049221"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "ts": "2025-01-24T23:00:00Z",
+   "txid": 1023,
+   "resource": {
+    "resourceType": "Practitioner",
+    "id": "pr1",
+    "name": [
+     {
+      "family": "Nielsen",
+      "given": [
+       "Karen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "ts": "2025-01-25T00:00:00Z",
+   "txid": 1024,
+   "resource": {
+    "resourceType": "Endpoint",
+    "id": "e1",
+    "status": "active",
+    "connectionType": {
+     "system": "http://terminology.hl7.org/CodeSystem/endpoint-connection-type",
+     "code": "hl7-fhir-rest"
+    },
+    "payloadType": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/endpoint-payload-type",
+        "code": "any"
+       }
+      ]
+     }
+    ],
+    "address": "https://fhir.example.org/r4"
+   }
+  },
+  {
+   "ts": "2025-01-26T01:00:00Z",
+   "txid": 1025,
+   "resource": {
+    "resourceType": "PractitionerRole",
+    "id": "prr1",
+    "active": true,
+    "practitioner": {
+     "reference": "Practitioner/pr1"
+    },
+    "endpoint": [
+     {
+      "reference": "Endpoint/e1"
+     }
+    ]
+   }
+  },
+  {
+   "ts": "2025-01-27T02:00:00Z",
+   "txid": 1026,
+   "resource": {
+    "resourceType": "Provenance",
+    "id": "prov1",
+    "target": [
+     {
+      "reference": "Condition/c1"
+     }
+    ],
+    "recorded": "2024-02-01T10:00:00Z",
+    "agent": [
+     {
+      "who": {
+       "reference": "Practitioner/pr1"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "ts": "2025-01-28T03:00:00Z",
+   "txid": 1027,
+   "resource": {
+    "resourceType": "OperationDefinition",
+    "id": "od1",
+    "url": "http://example.org/OperationDefinition/od1",
+    "name": "Example",
+    "status": "active",
+    "kind": "operation",
+    "code": "example",
+    "system": false,
+    "type": true,
+    "instance": false
+   }
+  }
+ ]
+}

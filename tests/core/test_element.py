@@ -167,9 +167,10 @@ def test_resolver_hook():
         "resourceType": "Patient",
         "managingOrganization": {"reference": "Organization/o1"},
     }
-    resolver = lambda reference, origin: (
-        target if reference == "Organization/o1" else None
-    )  # noqa: E731
+
+    def resolver(reference, origin):
+        return target if reference == "Organization/o1" else None
+
     assert evaluate(
         patient, "managingOrganization.resolve().name", resolver=resolver
     ) == ["ACME"]

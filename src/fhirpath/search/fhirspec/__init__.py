@@ -1,5 +1,6 @@
 # _*_ coding: utf-8 _*_
 """FHIR Specification: http://www.hl7.org/fhir/"""
+
 import os
 import pathlib
 import typing
@@ -8,8 +9,8 @@ from fhirspec import FHIRSpec  # noqa: F401
 from fhirspec import Configuration, FHIRStructureDefinition
 
 from fhirpath.enums import FHIR_VERSION
-from ..storage import FHIR_RESOURCE_SPEC_STORAGE, SEARCH_PARAMETERS_STORAGE
 
+from ..storage import FHIR_RESOURCE_SPEC_STORAGE, SEARCH_PARAMETERS_STORAGE
 from .spec import (  # noqa: F401
     FHIRSearchSpec,
     ResourceSearchParameterDefinition,

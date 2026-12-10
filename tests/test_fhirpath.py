@@ -8,7 +8,7 @@ from decimal import Decimal
 import pytest
 
 from fhirpath import FHIRPath
-from fhirpath.core import EvaluationError, FPDate, FHIRPathSyntaxError, Quantity
+from fhirpath.core import EvaluationError, FHIRPathSyntaxError, FPDate, Quantity
 from fhirpath.fhirpath import Expr
 from tests.core._fixtures import load_json, load_model
 

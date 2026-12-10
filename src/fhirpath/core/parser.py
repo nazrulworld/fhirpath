@@ -20,7 +20,7 @@ class FHIRPathSyntaxError(EvaluationError):
     __slots__ = ("line", "column")
 
     def __init__(self, msg: str, expression: str, line: int = 0, column: int = 0):
-        EvaluationError.__init__(self, msg, expression)
+        super().__init__(msg, expression, line, column)
         object.__setattr__(self, "line", line)
         object.__setattr__(self, "column", column)
 

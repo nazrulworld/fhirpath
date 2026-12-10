@@ -8,6 +8,7 @@ Welcome to fhirpath's documentation!
    readme
    installation
    usage
+   postgresql
    contributing
    authors
    history

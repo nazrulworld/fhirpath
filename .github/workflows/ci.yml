@@ -41,7 +41,9 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - name: Install lint tools
-        run: python -m pip install -e ".[lint]"
+        # psycopg ships type information: with the postgresql extra installed, mypy
+        # checks the PostgreSQL backend against it instead of treating it as Any.
+        run: python -m pip install -e ".[lint,postgresql]"
       - name: Find changed Python files
         id: changed
         env:
@@ -108,7 +110,9 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - name: Install lint tools
-        run: python -m pip install -e ".[lint]"
+        # psycopg ships type information: with the postgresql extra installed, mypy
+        # checks the PostgreSQL backend against it instead of treating it as Any.
+        run: python -m pip install -e ".[lint,postgresql]"
       - name: black
         run: black --check src/fhirpath tests scripts
       - name: isort
@@ -162,7 +166,8 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - name: Build headers for dependencies without pre-release wheels
-        # lxml and psycopg2 rarely publish wheels for an alpha Python; build them from source.
+        # lxml and psycopg-binary rarely publish wheels for an alpha Python: build lxml from
+        # source and run psycopg on the system libpq.
         if: matrix.experimental == true
         run: sudo apt-get update -q && sudo apt-get install -y -q libxml2-dev libxslt1-dev libpq-dev
       - name: Install

@@ -1,6 +1,5 @@
 # _*_ coding: utf-8 _*_
 from .exceptions import ConstraintNotSatisfied
-
 from .interfaces import IBaseClass, IValuedClass
 
 __author__ = "Md Nazrul Islam <email2nazrul@gmail.com>"

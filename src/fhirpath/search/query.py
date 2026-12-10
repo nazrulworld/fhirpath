@@ -1,20 +1,16 @@
 # _*_ coding: utf-8 _*_
 import typing
-from abc import ABC
 from copy import copy
 from warnings import warn
 
 from zope.interface import implementer
 
-from fhirpath.enums import EngineQueryType
-from .exceptions import ConstraintNotSatisfied, ValidationError
-from .model import Model
+from fhirpath.enums import EngineQueryType, TotalMode
 from fhirpath.thirdparty import Proxy
-from .utils import  builder
-from ..enums import FHIR_VERSION
 
+from ..enums import FHIR_VERSION
 from .constraints import required_finalized, required_not_finalized
-from .exceptions import MultipleResultsFound
+from .exceptions import ConstraintNotSatisfied, MultipleResultsFound, ValidationError
 from .fql.expressions import and_, fql, sort_
 from .fql.types import (
     ElementClause,
@@ -35,6 +31,8 @@ from .interfaces import (
     ISortTerm,
     ITerm,
 )
+from .model import Model
+from .utils import builder
 
 if typing.TYPE_CHECKING:
     from .engine.base import Engine
@@ -43,7 +41,7 @@ __author__ = "Md Nazrul Islam<email2nazrul@gmail.com>"
 
 
 @implementer(IQuery, ICloneable)
-class Query(ABC):
+class Query:
     """ """
 
     def __init__(
@@ -55,6 +53,7 @@ class Query(ABC):
         where: WhereClause,
         sort: SortClause,
         limit: LimitClause,
+        total: TotalMode = TotalMode.ACCURATE,
     ):
         """ """
 
@@ -65,6 +64,7 @@ class Query(ABC):
         self._where: WhereClause = where
         self._sort: SortClause = sort
         self._limit: LimitClause = limit
+        self._total: TotalMode = total
 
     @classmethod
     def _builder(cls, engine: typing.Optional["Engine"] = None) -> "QueryBuilder":
@@ -86,6 +86,7 @@ class Query(ABC):
             builder._where,  # type: ignore
             builder._sort,  # type: ignore
             builder._limit,  # type: ignore
+            total=builder._total,
         )
         return query
 
@@ -113,6 +114,11 @@ class Query(ABC):
         """ """
         return self._limit
 
+    def get_total(self) -> TotalMode:
+        """How the engine reports the total number of matches (``_total``)."""
+        # queries pickled/created before ``total`` existed have no attribute
+        return getattr(self, "_total", TotalMode.ACCURATE)
+
     def clone(self) -> "Query":
         """ """
         return self.__copy__()
@@ -139,7 +145,7 @@ class Query(ABC):
 
 
 @implementer(IQueryBuilder)
-class QueryBuilder(ABC):
+class QueryBuilder:
     """ """
 
     def __init__(self, engine: typing.Optional["Engine"] = None):
@@ -153,6 +159,7 @@ class QueryBuilder(ABC):
         self._where: WhereClause = WhereClause()
         self._sort: SortClause = SortClause()
         self._limit: LimitClause = LimitClause()
+        self._total: TotalMode = TotalMode.ACCURATE
 
     def bind(self, engine: "Engine"):
         """ """
@@ -275,6 +282,19 @@ class QueryBuilder(ABC):
         self._limit.offset = offset
 
     @builder
+    def total(self, mode: TotalMode):
+        """Set how the total number of matches is reported (FHIR ``_total``).
+
+        :param mode: a :class:`~fhirpath.enums.TotalMode` (or its value, e.g.
+            ``"estimate"``).
+        :raises ValueError: for an unknown mode.
+        """
+        self._pre_check()
+        if not isinstance(mode, TotalMode):
+            mode = TotalMode.from_param(mode)
+        self._total = mode
+
+    @builder
     def sort(self, *args):
         """ """
         self._pre_check()
@@ -309,7 +329,7 @@ class QueryBuilder(ABC):
         self,
         unrestricted: bool = False,
         engine: typing.Optional["Engine"] = None,
-        async_result: bool = None,
+        async_result: typing.Optional[bool] = None,
     ) -> typing.Union["QueryResult", "AsyncQueryResult"]:
         """ """
         if async_result is not None:
@@ -376,7 +396,7 @@ class QueryBuilder(ABC):
 
 
 @implementer(IQueryResult)
-class QueryResult(ABC):
+class QueryResult:
     """ """
 
     def __init__(self, query: Query, engine: "Engine", unrestricted: bool = False):
@@ -452,7 +472,7 @@ class QueryResult(ABC):
         return self.count() == 0
 
     def __len__(self) -> int:
-        """ Returns the number of resources matching the query"""
+        """Returns the number of resources matching the query"""
         return self.count()
 
     def OFF__getitem__(self, key):

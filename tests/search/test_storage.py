@@ -1,8 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-from fhirpath.search import storage
 from fhirpath.enums import FHIR_VERSION
-
+from fhirpath.search import storage
 
 __author__ = "Md Nazrul Islam <email2nazrul@gmail.com>"
 

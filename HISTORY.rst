@@ -10,8 +10,61 @@ History
 - ``fhirpath.json.json_default`` no longer raises ``TypeError`` for ``Decimal("Infinity")``;
   infinite decimals are serialised as floats like ``NaN`` already was.
 
+- PostgreSQL search backend (PostgreSQL >= 18.7, < 19; optional ``fhirpath[postgresql]``):
+  ``PostgresDialect``, sync and asyncio ``PostgresEngine``/``AsyncPostgresEngine``,
+  ``connectors.factory.postgresql`` (psycopg 3, ``postgresql://``) and
+  ``setup``/``backfill``/``teardown`` of trigger-maintained search indexes on
+  fhirbase-style tables. Covers the IPA server searches (FHIR R4); see
+  ``docs/postgresql.rst``.
+- ``QueryBuilder.total()`` / ``Query.get_total()`` and ``fhirpath.enums.TotalMode``:
+  ``_total`` (``accurate``, ``estimate``, ``none``) reaches the engines; ``Bundle.total``
+  is omitted for ``_total=none``.
+
+Fixes (FHIR search conformance; they also change Elasticsearch results)
+
+- Token ``|code`` / ``|value`` now requires the absence of a system
+  (https://hl7.org/fhir/R4/search.html#token).
+- ``system|code`` on primitive ``code`` elements (e.g. ``gender``) searches the code;
+  the system is implied by the binding.
+- A bare id in a reference search becomes ``Type/id`` for the parameter's target
+  types (``Observation?patient=123`` -> ``Patient/123``); ``_revinclude`` searches typed
+  references.
+- Open-ended Period conditions (no ``end``/``start``) only match resources that have
+  the Period, so ``date=ge...`` no longer matches observations with another
+  ``effective[x]`` type.
+- Date searches on ``instant`` elements accept partial precision (``date=ge2016``).
+- An OR group over choice paths skips paths a prefix cannot apply to (``ge`` on
+  ``Immunization.occurrenceString``) instead of failing.
+- ``_include`` also follows the release's element paths, so R4 choice references such
+  as ``MedicationRequest.medicationReference`` are included.
+- An unknown search modifier, or one that does not apply to the parameter's type
+  (``gender:foo``, ``code:in``, ``code:not-in``, ``category:of-type``,
+  ``birthdate:exact``), now raises ``ValidationError`` naming the parameter and the
+  modifier instead of being ignored (https://hl7.org/fhir/R4/search.html#modifiers).
+
+- The package ships ``py.typed`` (PEP 561), so type checkers use its annotations.
+
+Deprecated
+
+- ``fhirpath.search.connectors.factory.pg`` (``pg://``): use
+  ``connectors.factory.postgresql`` (``postgresql://``); it will be removed in the next
+  major release.
+- Search modifiers outside the FHIR R4 rules that the library accepted so far:
+  ``:exists``, ``:not`` on non-token parameters, ``:above``/``:below`` on string,
+  date, number and quantity, ``:contains`` on token, reference and uri. They emit a
+  ``DeprecationWarning`` and will be rejected in the next major release.
+
 Breaking
 
+- ``connectors.factory.pg`` (``pg://``) runs on psycopg 3 instead of psycopg2 and needs
+  ``fhirpath[postgresql]``; psycopg2 is no longer a dependency. ``raw_connection``
+  yields a ``psycopg.Connection``, ``get_cursor(cursor_factory=...)`` takes a psycopg 3
+  cursor class and the new ``row_factory=`` (e.g. ``psycopg.rows.dict_row``) replaces
+  psycopg2 cursor classes such as ``RealDictCursor``, ``get_cursor()`` rolls back unless
+  ``commit=True``, ``server_info()`` returns a ``psycopg.ConnectionInfo``, ``fetch``/
+  ``count`` are the search backend's instead of no-ops, and ``create(url, klass)`` uses
+  ``klass``. An exception to constitution IV (no deprecation release first), accepted
+  to drop the psycopg2 dependency.
 - Python 3.14 or newer is required; 3.14 and 3.15 are tested, 3.16 is tracked as a pre-release.
 
 Infrastructure

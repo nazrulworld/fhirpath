@@ -45,7 +45,7 @@ IS_TRAVIS = os.environ.get("TRAVIS", "") != ""
 # exactly these, so keep them as the single source of truth.
 SERVICE_IMAGES = {
     "elasticsearch": ("docker.elastic.co/elasticsearch/elasticsearch", "7.17.29"),
-    "postgresql": ("postgres", "10.10"),
+    "postgresql": ("postgres", "18.7"),
 }
 
 
@@ -403,23 +403,18 @@ class Postgresql(BaseImage):
     port = 5432
 
     def check(self):
-        import psycopg2
+        import psycopg
 
         try:
-            conn = psycopg2.connect(
+            with psycopg.connect(
                 f"dbname=fhir_db user=postgres host={self.host} "
-                f"port={self.get_port()}"
-            )
-            cur = conn.cursor()
-            cur.execute("SELECT 1;")
-            cur.fetchone()
-            cur.close()
-            conn.close()
+                f"port={self.get_port()}",
+                connect_timeout=2,
+            ) as conn:
+                conn.execute("SELECT 1").fetchone()
             return True
-        except:  # noqa
-            conn = None
-            cur = None
-        return False
+        except psycopg.OperationalError:
+            return False
 
 
 pg_image = Postgresql()
@@ -433,3 +428,164 @@ def _init_fhirbase_structure(connection):
 
     with connection.get_cursor(commit=True) as cursor:
         cursor.execute(struc)
+
+
+# --- PostgreSQL search backend (spec 002) ------------------------------------------
+
+# Resource tables indexed by the PostgreSQL test fixtures: Appendix A of
+# specs/002-postgres-search-dialect/spec.md plus Endpoint (PractitionerRole:endpoint)
+PG_SEARCH_TYPES = (
+    "AllergyIntolerance",
+    "Condition",
+    "DocumentReference",
+    "Endpoint",
+    "Immunization",
+    "Medication",
+    "MedicationRequest",
+    "MedicationStatement",
+    "Observation",
+    "OperationDefinition",
+    "Patient",
+    "Practitioner",
+    "PractitionerRole",
+    "Provenance",
+)
+
+IPA_FIXTURES = FHIR_EXAMPLE_RESOURCES / "ipa" / "ipa_fixtures.json"
+
+
+def _pg_engine_classes():
+    """Test engines (imported lazily: psycopg is an optional dependency)."""
+    from fhirpath.search.engine.postgresql import AsyncPostgresEngine, PostgresEngine
+
+    class TestPostgresEngine(PostgresEngine):
+        def current_url(self):
+            return yarl.URL("http://localhost/fhir/")
+
+    class TestAsyncPostgresEngine(AsyncPostgresEngine):
+        def current_url(self):
+            return yarl.URL("http://localhost/fhir/")
+
+    return TestPostgresEngine, TestAsyncPostgresEngine
+
+
+def pg_insert_resource(cursor, resource, ts, txid, status="created"):
+    """Store ``resource`` the fhirbase way: id, resourceType and
+    meta.lastUpdated/versionId live in columns, not in the JSON document."""
+    from psycopg import sql
+    from psycopg.types.json import Jsonb
+
+    document = dict(resource)
+    resource_id = document.pop("id")
+    resource_type = document.pop("resourceType")
+    meta = dict(document.pop("meta", {}) or {})
+    meta.pop("lastUpdated", None)
+    meta.pop("versionId", None)
+    if meta:
+        document["meta"] = meta
+    cursor.execute(
+        sql.SQL(
+            "INSERT INTO {} (id, txid, ts, resource_type, status, resource) "
+            "VALUES (%s, %s, %s, %s, %s, %s)"
+        ).format(sql.Identifier("public", resource_type.lower())),
+        [resource_id, txid, ts, resource_type, status, Jsonb(document)],
+    )
+
+
+def load_ipa_pg_data(connection):
+    """Replace the IPA fixture rows (fixed ts/txid: constitution II)."""
+    from psycopg import sql
+
+    with io.open(str(IPA_FIXTURES), encoding="utf-8") as fp:
+        entries = json.load(fp)["entries"]
+    with connection.get_cursor(commit=True) as cursor:
+        for resource_type in PG_SEARCH_TYPES:
+            cursor.execute(
+                sql.SQL("TRUNCATE {}").format(
+                    sql.Identifier("public", resource_type.lower())
+                )
+            )
+        for entry in entries:
+            pg_insert_resource(cursor, entry["resource"], entry["ts"], entry["txid"])
+    return entries
+
+
+# --- Elasticsearch / PostgreSQL parity (spec 002, SC-002) ------------------------
+
+ES_PARITY_INDEX = "fhirpath_parity_index"
+
+
+def _parity_es_engine_class():
+    class ParityElasticsearchEngine(TestElasticsearchEngine):
+        """ES engine over the IPA fixture, with generated mappings."""
+
+        _mappings: dict = {}
+
+        def get_index_name(self):
+            return ES_PARITY_INDEX
+
+        def get_mapping(self, resource_type):
+            if not self._mappings:
+                type(self)._mappings = self.generate_mappings(
+                    reference_analyzer="fhir_reference_analyzer"
+                )
+            return self._mappings[resource_type]
+
+    return ParityElasticsearchEngine
+
+
+def load_ipa_es_data(es_connection):
+    """Index the IPA fixture in ``ES_PARITY_INDEX`` (fresh index)."""
+    conn = es_connection.raw_connection
+    engine = _parity_es_engine_class()(es_connection)
+    with io.open(str(IPA_FIXTURES), encoding="utf-8") as fp:
+        entries = json.load(fp)["entries"]
+    analysis = {
+        "analyzer": {
+            "fhir_reference_analyzer": {
+                "tokenizer": "keyword",
+                "filter": ["fhir_reference_filter"],
+            },
+        },
+        "filter": {
+            "fhir_reference_filter": {
+                "type": "pattern_capture",
+                "preserve_original": True,
+                "patterns": [r"(?:\w+\/)?(https?\:\/\/.*|[a-zA-Z0-9_-]+)"],
+            },
+        },
+    }
+    properties = {
+        f"{rt.lower()}_resource": engine.get_mapping(rt) for rt in PG_SEARCH_TYPES
+    }
+    if conn.indices.exists(index=ES_PARITY_INDEX):
+        conn.indices.delete(index=ES_PARITY_INDEX)
+    conn.indices.create(
+        index=ES_PARITY_INDEX,
+        body={
+            "settings": {
+                "analysis": analysis,
+                "index": {
+                    "mapping": {
+                        "total_fields": {"limit": 20000},
+                        "depth": {"limit": 50},
+                        "nested_fields": {"limit": 2000},
+                    }
+                },
+            },
+            "mappings": {"dynamic": False, "properties": properties},
+        },
+    )
+    for entry in entries:
+        resource = dict(entry["resource"])
+        resource["meta"] = {
+            "lastUpdated": entry["ts"],
+            "versionId": str(entry["txid"]),
+        }
+        conn.index(
+            index=ES_PARITY_INDEX,
+            id=f"{resource['resourceType']}/{resource['id']}",
+            body={f"{resource['resourceType'].lower()}_resource": resource},
+        )
+    conn.indices.refresh(index=ES_PARITY_INDEX)
+    return engine

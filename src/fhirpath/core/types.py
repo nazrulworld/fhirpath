@@ -256,8 +256,9 @@ class FPDateTime(_Temporal):
     @classmethod
     def from_python(cls, value: datetime.datetime) -> "FPDateTime":
         tz = None
-        if value.utcoffset() is not None:
-            tz = int(value.utcoffset().total_seconds() // 60)
+        offset = value.utcoffset()
+        if offset is not None:
+            tz = int(offset.total_seconds() // 60)
         precision = MILLISECOND if value.microsecond else SECOND
         return cls(
             value.year,

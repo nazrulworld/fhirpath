@@ -276,12 +276,19 @@ def _parse_component(
         exponent = int(symbol[3:] or 1)
         return D(10) ** exponent, {}, {}, pos + 1
     symbol, power = _split_exponent(symbol)
-    factor, dims = _atom(symbol)
-    return factor**power, {k: v * power for k, v in dims}, {symbol: power}, pos + 1
+    factor, atom_dims = _atom(symbol)
+    return (
+        factor**power,
+        {k: v * power for k, v in atom_dims},
+        {symbol: power},
+        pos + 1,
+    )
 
 
 def _parse_term(tokens, pos) -> Tuple[Decimal, Dict[str, int], Dict[str, int], int]:
-    factor, dims, terms = D(1), {}, {}
+    factor = D(1)
+    dims: Dict[str, int] = {}
+    terms: Dict[str, int] = {}
     if pos < len(tokens) and tokens[pos] == "/":
         operator = "/"
         pos += 1
@@ -353,7 +360,7 @@ def is_valid(unit: str) -> bool:
         return True
     try:
         parse(unit)
-    except (UcumError, ArithmeticError, ValueError):
+    except UcumError, ArithmeticError, ValueError:
         return False
     return True
 
@@ -367,7 +374,7 @@ def _dims_of(unit: str) -> Optional[Dims]:
         return (("K", 1),)
     try:
         return parse(unit).dims
-    except (UcumError, ArithmeticError, ValueError):
+    except UcumError, ArithmeticError, ValueError:
         return None
 
 
@@ -419,7 +426,7 @@ def multiply_units(unit_a: str, unit_b: str, power_b: int = 1) -> Optional[str]:
     """Symbolic product (``power_b=1``) or quotient (``power_b=-1``) of two units."""
     try:
         terms_a, terms_b = parse(unit_a).terms, parse(unit_b).terms
-    except (UcumError, ArithmeticError, ValueError):
+    except UcumError, ArithmeticError, ValueError:
         return None
     terms = dict(terms_a)
     _combine(terms, terms_b, power_b)

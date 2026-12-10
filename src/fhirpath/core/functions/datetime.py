@@ -3,7 +3,7 @@
 
 import datetime
 from decimal import ROUND_CEILING, ROUND_DOWN, ROUND_FLOOR, Decimal
-from typing import Any, Optional
+from typing import Any, Dict, Optional, Union, cast
 
 from ..operators import quantity as quantity_ops
 from ..operators.temporal import to_utc
@@ -158,6 +158,7 @@ def _temporal_boundary(value, digits: Optional[int], high: bool):
         if value.tz is None and target >= HOUR:
             # unknown offset: the earliest instant is at +14:00, the latest at -12:00
             value = value.replace(tz=-12 * 60 if high else 14 * 60)
+    fields: Dict[str, Optional[int]]
     if target <= value.precision:
         fields = {"precision": target}
         for level, name in enumerate(
@@ -201,7 +202,7 @@ def _boundary(call: Call, high: bool):
     if isinstance(value, bool):
         return []
     if is_number(value):
-        result = _decimal_boundary(as_decimal(value), digits, high)
+        result = _decimal_boundary(cast(Decimal, as_decimal(value)), digits, high)
         return [] if result is None else [result]
     if isinstance(value, Quantity):
         result = _decimal_boundary(value.value, digits, high)
@@ -286,7 +287,7 @@ def _months_between(a: datetime.datetime, b: datetime.datetime) -> int:
     return sign * months
 
 
-_UNIT_SECONDS = {
+_UNIT_SECONDS: Dict[str, Union[int, Decimal]] = {
     "week": 604800,
     "day": 86400,
     "hour": 3600,

@@ -99,6 +99,7 @@ class Element:
     """Convenience wrapper binding a resource to the engine."""
 
     __slots__ = ("__value__",)
+    __value__: Any
 
     def __init__(self, value: Any):
         object.__setattr__(self, "__value__", value)

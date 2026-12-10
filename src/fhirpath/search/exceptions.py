@@ -12,8 +12,18 @@ class ValidationError(ConstraintNotSatisfied):
     """ """
 
 
+class ConfigurationError(ValidationError):
+    """The search backend is not usable as configured: unsupported server
+    version, database encoding, missing privilege, unknown resource table..."""
+
+
 class MultipleResultsFound(Invalid):
     """ """
+
+
+class SearchTimeoutError(Invalid):
+    """A search was cancelled because it exceeded the configured statement
+    timeout."""
 
 
 class NoResultFound(Invalid):

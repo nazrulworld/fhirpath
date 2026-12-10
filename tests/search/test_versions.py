@@ -10,6 +10,7 @@ import zipfile
 import pytest
 from pytest import raises
 
+from fhirpath.core.parser import parse
 from fhirpath.enums import FHIR_VERSION
 from fhirpath.search.dialects.elasticsearch import ElasticSearchDialect
 from fhirpath.search.engine.es import ElasticsearchEngine
@@ -26,7 +27,6 @@ from fhirpath.search.fhirspec.expression import (
     split_by_base,
     to_expression,
 )
-from fhirpath.core.parser import parse
 from fhirpath.search.interfaces import IGroupTerm
 from fhirpath.search.search import Search, SearchContext
 
