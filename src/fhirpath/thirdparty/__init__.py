@@ -8,6 +8,11 @@ import warnings
 
 __all__ = ["ImmutableDict", "Proxy"]
 
+# Explicitly define exported names so `__all__` entries exist at module scope.
+# Actual objects are resolved lazily in `__getattr__`.
+ImmutableDict = None
+Proxy = None
+
 _REPLACEMENTS = {
     "Proxy": "fhirpath.utils.Proxy",
     "ImmutableDict": "types.MappingProxyType",
