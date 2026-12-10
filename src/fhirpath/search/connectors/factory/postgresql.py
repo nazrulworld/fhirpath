@@ -56,7 +56,7 @@ __all__ = [
     "create_async",
 ]
 
-logger = logging.getLogger("fhirpath.connectors.factory.postgresql")
+_unused_logger = logging.getLogger("fhirpath.connectors.factory.postgresql")
 
 _TRUE = {"1", "true", "yes", "on"}
 
