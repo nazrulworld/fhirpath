@@ -68,7 +68,7 @@ __all__ = [
     "teardown",
 ]
 
-logger = logging.getLogger("fhirpath.engine.postgresql")
+_unused_logger = logging.getLogger("fhirpath.engine.postgresql")
 
 
 @implementer(IEngine)
