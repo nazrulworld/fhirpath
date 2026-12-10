@@ -15,6 +15,6 @@ include src/fhirpath/fhirspec/*.py
 recursive-exclude * __pycache__
 recursive-exclude * *.py[co]
 
-exclude Makefile .editorconfig Pipfile* buildout.cfg .gitmodules .lgtm.yml codecov.yml .travis.yml
+exclude Makefile .editorconfig buildout.cfg .gitmodules .lgtm.yml codecov.yml .travis.yml
 exclude mypy.ini .flake8 .isort.cfg
 

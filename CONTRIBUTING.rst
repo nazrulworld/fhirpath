@@ -65,12 +65,12 @@ Ready to contribute? Here's how to set up `fhirpath` for local development.
 
     $ git clone git@github.com:your_name_here/fhirpath.git
 
-3. Install your local copy into a virtualenv. Assuming you have virtualenvwrapper installed, this is how you set up your fork for local development::
+3. Install your local copy into a virtual environment (Python 3.14 or newer)::
 
     $ cd fhirpath/
-    $ pipenv install --dev --pre -e .[test]
-    $ pipenv shell
-    $ buildout -c buildout.cfg
+    $ python3 -m venv .venv
+    $ source .venv/bin/activate
+    $ pip install -e ".[test,lint,docs,release]"
 
 4. Create a branch for local development::
 
