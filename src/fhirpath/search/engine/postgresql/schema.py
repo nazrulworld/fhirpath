@@ -48,7 +48,7 @@ __all__ = [
     "teardown",
 ]
 
-logger = logging.getLogger("fhirpath.engine.postgresql.schema")
+_unused_logger = logging.getLogger("fhirpath.engine.postgresql.schema")
 
 FOLDED_MAX_CHARS = 1024  # data-model §3: folded part of skey truncated (characters)
 RESOURCE_TYPE = re.compile(r"^[A-Z][A-Za-z]{1,63}$")
