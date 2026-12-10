@@ -63,13 +63,16 @@ def make_engine(connection: PostgresConnection) -> Engine:
 
 # [start:tables]
 # fhirbase layout: one table per resource type, the resource as jsonb.
+# fhirbase declares "status" with its enum type resource_status; plain text with the
+# same four values works the same for search, which only compares it with 'deleted'.
 TABLE_DDL = """
 CREATE TABLE {table} (
   id            text PRIMARY KEY,
   txid          bigint NOT NULL,
   ts            timestamptz NOT NULL DEFAULT current_timestamp,
   resource_type text NOT NULL DEFAULT {resource_type},
-  status        {schema}.resource_status NOT NULL,
+  status        text NOT NULL
+                CHECK (status IN ('created', 'updated', 'deleted', 'recreated')),
   resource      jsonb NOT NULL
 )
 """
@@ -81,18 +84,11 @@ def create_tables(connection: PostgresConnection) -> None:
     with connection.get_cursor(commit=True) as cursor:
         cursor.execute(sql.SQL("DROP SCHEMA IF EXISTS {} CASCADE").format(schema))
         cursor.execute(sql.SQL("CREATE SCHEMA {}").format(schema))
-        cursor.execute(
-            sql.SQL(
-                "CREATE TYPE {}.resource_status AS ENUM "
-                "('created', 'updated', 'deleted', 'recreated')"
-            ).format(schema)
-        )
         for resource_type in TYPES:
             cursor.execute(
                 sql.SQL(TABLE_DDL).format(
                     table=sql.Identifier(SCHEMA, resource_type.lower()),
                     resource_type=sql.Literal(resource_type),
-                    schema=schema,
                 )
             )
 

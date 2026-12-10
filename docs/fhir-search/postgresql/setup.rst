@@ -117,7 +117,7 @@ Column             Type             Meaning
 ``ts``             ``timestamptz``  Last change, served as ``meta.lastUpdated`` and searched
                                     by ``_lastUpdated``.
 ``resource_type``  ``text``         The resource type.
-``status``         enum             ``created``, ``updated``, ``deleted`` or ``recreated``;
+``status``         enum or text     ``created``, ``updated``, ``deleted`` or ``recreated``;
                                     rows with ``deleted`` are not found.
 ``resource``       ``jsonb``        The resource, **without** ``id``, ``resourceType`` and
                                     ``meta.lastUpdated``/``versionId`` (those are columns).
@@ -131,8 +131,11 @@ tables, which search does not need):
    :start-after: # [start:tables]
    :end-before: # [end:tables]
 
-with ``CREATE TYPE resource_status AS ENUM ('created', 'updated', 'deleted',
-'recreated')``. A row is written like this:
+fhirbase declares ``status`` with its enum type ``resource_status``; the examples use
+``text`` with a ``CHECK`` constraint, which works the same for search. (The fhirbase
+script creates the enum only if *no* type named ``resource_status`` exists in any
+schema, so do not create one of that name in another schema of the same database.) A
+row is written like this:
 
 .. literalinclude:: ../../examples/search/postgresql/load.py
    :language: python
