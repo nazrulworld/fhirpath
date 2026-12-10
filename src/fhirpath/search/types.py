@@ -7,12 +7,11 @@ import base64
 import re
 from collections import deque
 from datetime import date, datetime
-from typing import Deque, Optional, Text, Union
+from types import MappingProxyType
+from typing import Deque, Mapping, Optional, Text, Union
 
 import isodate
 from zope.interface import implementer
-
-from fhirpath.thirdparty import ImmutableDict
 
 from .interfaces import IFhirPrimitiveType, IPrimitiveTypeCollection, ITypeSpecifier
 
@@ -511,28 +510,30 @@ class FhirUUID(FhirPrimitiveType):
 
 
 # FHIR Primitive Data Types
-PrimitiveDataTypes: ImmutableDict = ImmutableDict(
-    [
-        (FhirBoolean.__visit_name__, FhirBoolean),
-        (FhirInteger.__visit_name__, FhirInteger),
-        (FhirString.__visit_name__, FhirString),
-        (FhirDecimal.__visit_name__, FhirDecimal),
-        (FhirURI.__visit_name__, FhirURI),
-        (FhirURL.__visit_name__, FhirURL),
-        (FhirCanonical.__visit_name__, FhirCanonical),
-        (FhirBase64Binary.__visit_name__, FhirBase64Binary),
-        (FhirInstant.__visit_name__, FhirInstant),
-        (FhirDate.__visit_name__, FhirDate),
-        (FhirDateTime.__visit_name__, FhirDateTime),
-        (FhirTime.__visit_name__, FhirTime),
-        (FhirCode.__visit_name__, FhirCode),
-        (FhirOid.__visit_name__, FhirOid),
-        (FhirId.__visit_name__, FhirId),
-        (FhirMarkdown.__visit_name__, FhirMarkdown),
-        (FhirUnsignedInt.__visit_name__, FhirUnsignedInt),
-        (FhirPositiveInt.__visit_name__, FhirPositiveInt),
-        (FhirUUID.__visit_name__, FhirUUID),
-    ]
+PrimitiveDataTypes: Mapping[str, type] = MappingProxyType(
+    dict(
+        [
+            (FhirBoolean.__visit_name__, FhirBoolean),
+            (FhirInteger.__visit_name__, FhirInteger),
+            (FhirString.__visit_name__, FhirString),
+            (FhirDecimal.__visit_name__, FhirDecimal),
+            (FhirURI.__visit_name__, FhirURI),
+            (FhirURL.__visit_name__, FhirURL),
+            (FhirCanonical.__visit_name__, FhirCanonical),
+            (FhirBase64Binary.__visit_name__, FhirBase64Binary),
+            (FhirInstant.__visit_name__, FhirInstant),
+            (FhirDate.__visit_name__, FhirDate),
+            (FhirDateTime.__visit_name__, FhirDateTime),
+            (FhirTime.__visit_name__, FhirTime),
+            (FhirCode.__visit_name__, FhirCode),
+            (FhirOid.__visit_name__, FhirOid),
+            (FhirId.__visit_name__, FhirId),
+            (FhirMarkdown.__visit_name__, FhirMarkdown),
+            (FhirUnsignedInt.__visit_name__, FhirUnsignedInt),
+            (FhirPositiveInt.__visit_name__, FhirPositiveInt),
+            (FhirUUID.__visit_name__, FhirUUID),
+        ]
+    )
 )
 
 

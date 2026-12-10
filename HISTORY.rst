@@ -49,6 +49,7 @@ Other fixes
   hold every constructor argument (``msg, expression[, line, column]``).
 
 - The package ships ``py.typed`` (PEP 561), so type checkers use its annotations.
+- ``Query.__proxy__()`` returned ``None`` instead of a proxy of the query.
 
 Deprecated
 
@@ -59,6 +60,13 @@ Deprecated
   ``:exists``, ``:not`` on non-token parameters, ``:above``/``:below`` on string,
   date, number and quantity, ``:contains`` on token, reference and uri. They emit a
   ``DeprecationWarning`` and will be rejected in the next major release.
+- ``fhirpath.thirdparty`` (``Proxy``, ``ImmutableDict`` and the ``peewee``/``werkzeug``
+  modules): use ``fhirpath.utils.Proxy`` and ``types.MappingProxyType``; it emits a
+  ``DeprecationWarning`` and will be removed in the next major release.
+  ``fhirpath.utils.Proxy.initialize()`` now returns the proxy.
+- ``fhirpath.search.types.PrimitiveDataTypes`` is a read-only ``types.MappingProxyType``
+  instead of an ``ImmutableDict``: lookups and iteration are unchanged, but it is no
+  longer a ``dict`` subclass and cannot be hashed or pickled.
 
 Breaking
 
