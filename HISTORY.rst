@@ -14,8 +14,19 @@ History
   ``PostgresDialect``, sync and asyncio ``PostgresEngine``/``AsyncPostgresEngine``,
   ``connectors.factory.postgresql`` (psycopg 3, ``postgresql://``) and
   ``setup``/``backfill``/``teardown`` of trigger-maintained search indexes on
-  fhirbase-style tables. Covers the IPA server searches (FHIR R4); see
-  ``docs/postgresql.rst``.
+  fhirbase-style tables. Covers the IPA server searches (FHIR R4); see the
+  PostgreSQL section of the documentation.
+- Documentation rebuilt on the Furo theme around FHIRPath and FHIR Search
+  (https://nazrul.dk/fhirpath/): a new home page; installation with pip, uv, pipenv and
+  from GitHub releases; a FHIRPath guide with four complete examples; PostgreSQL and
+  Elasticsearch guides (contrib extensions ``unaccent``, ``pg_trgm`` and ``btree_gist``,
+  table structure, index mappings) with 25 and 20 worked searches over a shared sample
+  data set; a backend feature matrix and a query builder (FQL) guide. Every code sample
+  is run by the tests or the documentation build; old page addresses redirect to the new
+  pages. The ``docs`` extra now installs ``furo``, ``sphinx-design``,
+  ``sphinx-copybutton`` and ``sphinx-reredirects`` instead of ``sphinx-rtd-theme`` and
+  the unused ``sphinxcontrib-httpdomain``/``sphinxcontrib-httpexample``. The README is a
+  short summary that links to the documentation.
 - ``QueryBuilder.total()`` / ``Query.get_total()`` and ``fhirpath.enums.TotalMode``:
   ``_total`` (``accurate``, ``estimate``, ``none``) reaches the engines; ``Bundle.total``
   is omitted for ``_total=none``.

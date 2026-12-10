@@ -1,0 +1,39 @@
+### equals
+same as: Patient?gender=male
+total: 2
+  pat-1
+  pat-3
+
+### compare
+same as: Patient?birthdate=lt1980-01-01
+total: 2
+  pat-1
+  pat-3
+
+### in
+same as: Patient?gender=female,other
+total: 1
+  pat-2
+
+### not-exists
+same as: Patient?telecom:missing=true
+total: 1
+  pat-3
+
+### same-element
+same as: Patient?identifier=http://example.org/mrn|MRN-002
+total: 1
+  pat-2
+
+### sort-limit
+same as: Patient?_sort=-birthdate&_count=2
+total: 3
+  pat-2
+  pat-1
+
+### select
+same as: (no URL form: returns chosen values, not resources)
+  ['pat-3', 'male']
+  ['pat-1', 'male']
+  ['pat-2', 'female']
+

@@ -80,10 +80,11 @@ lint = [
     "mypy",
 ]
 docs = [
-    "sphinx",
-    "sphinx-rtd-theme",
-    "sphinxcontrib-httpdomain",
-    "sphinxcontrib-httpexample",
+    "sphinx>=9",
+    "furo>=2025.9",
+    "sphinx-design>=0.7",
+    "sphinx-copybutton>=0.5",
+    "sphinx-reredirects>=1.0",
 ]
 dev = [
     "Jinja2==2.11.1",

@@ -114,16 +114,16 @@ jobs:
         # checks the PostgreSQL backend against it instead of treating it as Any.
         run: python -m pip install -e ".[lint,postgresql]"
       - name: black
-        run: black --check src/fhirpath tests scripts
+        run: black --check src/fhirpath tests scripts docs/examples
       - name: isort
         if: success() || failure()
-        run: isort --check-only --diff src/fhirpath tests scripts
+        run: isort --check-only --diff src/fhirpath tests scripts docs/examples
       - name: flake8
         if: success() || failure()
-        run: flake8 src/fhirpath tests scripts
+        run: flake8 src/fhirpath tests scripts docs/examples
       - name: mypy
         if: success() || failure()
-        run: mypy src/fhirpath scripts
+        run: mypy src/fhirpath scripts docs/examples
 
   matrix-check:
     name: matrix-check
@@ -208,9 +208,17 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - name: Install
-        run: python -m pip install -e ".[docs]"
+        # The test extra brings pytest and the shared fixture plugins that
+        # tests/conftest.py loads for the redirect check below.
+        run: python -m pip install -e ".[docs,test]"
+      - name: Check documentation code samples (doctest, warnings are errors)
+        run: sphinx-build -W --keep-going -b doctest docs docs/_build/doctest
       - name: Build documentation (warnings are errors)
         run: sphinx-build -W --keep-going -b html docs docs/_build/html
+      - name: Check redirects of moved pages
+        env:
+          FHIRPATH_DOCS_HTML: docs/_build/html
+        run: pytest tests/docs/test_redirects.py -p no:cacheprovider
 
   build:
     name: build
