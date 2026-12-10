@@ -24,7 +24,6 @@ from zope.interface import implementer
 from fhirpath.core import ast as fhirpath_ast
 from fhirpath.core.parser import FHIRPathSyntaxError
 from fhirpath.core.parser import parse as fhirpath_parse
-from fhirpath.search.engine import EngineResult, EngineResultBody, EngineResultHeader
 from fhirpath.enums import (
     FHIR_VERSION,
     GroupType,
@@ -32,17 +31,18 @@ from fhirpath.enums import (
     SortOrderType,
     WhereConstraintType,
 )
+from fhirpath.search.engine import EngineResult, EngineResultBody, EngineResultHeader
 from fhirpath.search.exceptions import ValidationError
-from fhirpath.search.fhirspec.expression import (
-    UnsupportedExpression,
-    component_paths,
-)
 from fhirpath.search.fhirspec import (
     FHIRSearchSpecFactory,
     ResourceSearchParameterDefinition,
     SearchParameter,
     lookup_fhir_resource_spec,
     search_param_prefixes,
+)
+from fhirpath.search.fhirspec.expression import (
+    UnsupportedExpression,
+    component_paths,
 )
 from fhirpath.search.fql import (
     G_,

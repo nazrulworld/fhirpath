@@ -5,7 +5,7 @@ from decimal import Decimal
 from typing import Any, Dict, List, Optional, Tuple
 
 from . import ast
-from .context import EvalContext, Environment
+from .context import Environment, EvalContext
 from .evaluation import EvaluationError
 from .functions import FUNCTIONS, Call, Chain
 from .model import Node

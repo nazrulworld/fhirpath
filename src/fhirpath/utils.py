@@ -6,8 +6,7 @@ import pkgutil
 import re
 import sys
 import time
-from importlib import import_module
-from importlib import metadata
+from importlib import import_module, metadata
 from types import ModuleType
 from typing import (
     TYPE_CHECKING,
@@ -21,6 +20,7 @@ from typing import (
 )
 
 from fhirpath.thirdparty import Proxy
+
 from .enums import FHIR_VERSION
 from .json import json_dumps, json_loads  # noqa: F401
 

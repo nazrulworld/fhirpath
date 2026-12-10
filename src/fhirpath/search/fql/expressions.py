@@ -1,9 +1,9 @@
 # _*_ coding: utf-8 _*_
 from fhirpath.enums import OPERATOR, TermMatchType
-from ..interfaces.fql import IGroupTerm, ITerm
-from ..types import EMPTY_VALUE
 from fhirpath.utils import reraise
 
+from ..interfaces.fql import IGroupTerm, ITerm
+from ..types import EMPTY_VALUE
 from .types import (
     ExistsGroupTerm,
     ExistsTerm,

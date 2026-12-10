@@ -1,7 +1,6 @@
 # _*_ coding: utf-8 _*_
 import re
 import time
-from abc import ABC
 from collections import defaultdict, deque
 from typing import Any, Dict, List, Optional, Pattern, Tuple
 
@@ -9,6 +8,7 @@ from zope.interface import implementer
 
 from fhirpath.core import compile as fhirpath_compile
 from fhirpath.enums import FHIR_VERSION
+
 from ..exceptions import ValidationError
 from ..fhirspec import SearchParameter
 from ..interfaces import IEngine
@@ -54,7 +54,7 @@ def resolve_literal_reference(reference: str, origin: Any = None) -> Optional[Di
 
 
 @implementer(IEngine)
-class Engine(ABC):
+class Engine:
     """Idea:
     # 1.) https://docs.sqlalchemy.org/en/13/core/\
     # connections.html#sqlalchemy.engine.Engine.connect

@@ -2,18 +2,10 @@
 import pytest
 
 from fhirpath import Q_
-from fhirpath.search.engine import EngineResultRow
 from fhirpath.enums import SortOrderType
-from fhirpath.search.exceptions import MultipleResultsFound
-from fhirpath.search.exceptions import ValidationError
-from fhirpath.search.fql import T_
-from fhirpath.search.fql import V_
-from fhirpath.search.fql import ElementPath
-from fhirpath.search.fql import exists_
-from fhirpath.search.fql import in_
-from fhirpath.search.fql import not_
-from fhirpath.search.fql import not_in_
-from fhirpath.search.fql import sort_
+from fhirpath.search.engine import EngineResultRow
+from fhirpath.search.exceptions import MultipleResultsFound, ValidationError
+from fhirpath.search.fql import T_, V_, ElementPath, exists_, in_, not_, not_in_, sort_
 
 from .._utils import load_organizations_data
 

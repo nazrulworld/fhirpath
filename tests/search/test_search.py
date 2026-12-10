@@ -1,23 +1,19 @@
 # _*_ coding: utf-8 _*_
 import re
 from urllib.parse import urlencode
-from pytest import raises
-import pytest
-from fhirpath import Q_
-from fhirpath.enums import FHIR_VERSION
-from fhirpath.enums import OPERATOR
-from fhirpath.enums import MatchType
-from fhirpath.enums import SortOrderType
-from fhirpath.search.interfaces.fql import IGroupTerm
-from fhirpath.search.search import Search
-from fhirpath.search.search import AsyncSearch
-from fhirpath.search.search import SearchContext
-from fhirpath.search.exceptions import ValidationError
 
-from fhir.resources.R4B.patient import Patient
-from fhir.resources.R4B.observation import Observation
-from fhir.resources.R4B.practitioner import Practitioner
+import pytest
 from fhir.resources.R4B.medicationrequest import MedicationRequest
+from fhir.resources.R4B.observation import Observation
+from fhir.resources.R4B.patient import Patient
+from fhir.resources.R4B.practitioner import Practitioner
+from pytest import raises
+
+from fhirpath import Q_
+from fhirpath.enums import FHIR_VERSION, OPERATOR, MatchType, SortOrderType
+from fhirpath.search.exceptions import ValidationError
+from fhirpath.search.interfaces.fql import IGroupTerm
+from fhirpath.search.search import AsyncSearch, Search, SearchContext
 
 __author__ = "Md Nazrul Islam<email2nazrul@gmail.com>"
 

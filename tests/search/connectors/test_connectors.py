@@ -1,7 +1,6 @@
 # _*_ coding: utf-8 _*_
 import pytest
-from elasticsearch import Elasticsearch
-from elasticsearch import AsyncElasticsearch
+from elasticsearch import AsyncElasticsearch, Elasticsearch
 
 from fhirpath.search.connectors import create_connection
 from fhirpath.search.connectors.factory import es as ES
