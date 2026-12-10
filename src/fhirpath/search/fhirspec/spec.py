@@ -3,6 +3,7 @@
 and modified in terms of styling, unnecessary codes cleanup
 (those are not relevant for this package)
 """
+
 import io
 import json
 import logging
@@ -13,10 +14,11 @@ from copy import copy
 from typing import TYPE_CHECKING, List, Set
 
 from fhirpath.enums import FHIR_VERSION
-from ..interfaces import IStorage
-from .expression import UnsupportedExpression, element_paths, split_by_base
-from ..storage import MemoryStorage
 from fhirpath.utils import reraise
+
+from ..interfaces import IStorage
+from ..storage import MemoryStorage
+from .expression import UnsupportedExpression, element_paths, split_by_base
 
 logger = logging.getLogger("fhirpath.fhrspec")
 

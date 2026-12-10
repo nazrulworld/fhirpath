@@ -3,7 +3,7 @@
 
 import re
 from decimal import Decimal
-from typing import Any, Optional
+from typing import Any, Dict, List, Optional
 
 from .. import ucum
 from ..operators.quantity import CALENDAR_TO_UCUM, convert_value
@@ -115,8 +115,8 @@ def to_date(value: Any, fmt: Optional[str] = None) -> Any:
         return value
     if isinstance(value, str):
         if fmt is not None:
-            parsed = parse_with_format(value, fmt)
-            return parsed.to_date() if parsed is not None else FAIL
+            formatted = parse_with_format(value, fmt)
+            return formatted.to_date() if formatted is not None else FAIL
         parsed = FPDate.parse(value)
         if parsed is None:
             datetime_value = FPDateTime.parse(value)
@@ -271,7 +271,7 @@ def parse_with_format(text: str, fmt: str) -> Optional[FPDateTime]:
     found = re.fullmatch(pattern, text)
     if not found:
         return None
-    parts = dict(
+    parts: Dict[str, Optional[int]] = dict(
         year=None,
         month=None,
         day=None,
@@ -315,28 +315,29 @@ def parse_with_format(text: str, fmt: str) -> Optional[FPDateTime]:
             )
     if meridiem and parts["hour"] is not None:
         parts["hour"] = parts["hour"] % 12 + (12 if meridiem == "pm" else 0)
-    precision = -1
-    for level, name in enumerate(
-        ("year", "month", "day", "hour", "minute", "second", "millisecond")
-    ):
-        if parts[name] is None:
+    # the leading fields that are set, year first; precision is the last of them
+    present: List[int] = []
+    for name in ("year", "month", "day", "hour", "minute", "second", "millisecond"):
+        part = parts[name]
+        if part is None:
             break
-        precision = level
-    if precision < 0:
+        present.append(part)
+    if not present:
         return None
-    text_value = "%04d" % parts["year"]
+    precision = len(present) - 1
+    text_value = "%04d" % present[0]
     if precision >= 1:
-        text_value += "-%02d" % parts["month"]
+        text_value += "-%02d" % present[1]
     if precision >= 2:
-        text_value += "-%02d" % parts["day"]
+        text_value += "-%02d" % present[2]
     if precision >= 3:
-        text_value += "T%02d" % parts["hour"]
+        text_value += "T%02d" % present[3]
         if precision >= 4:
-            text_value += ":%02d" % parts["minute"]
+            text_value += ":%02d" % present[4]
         if precision >= 5:
-            text_value += ":%02d" % parts["second"]
+            text_value += ":%02d" % present[5]
         if precision >= 6:
-            text_value += ".%03d" % parts["millisecond"]
+            text_value += ".%03d" % present[6]
     value = FPDateTime.parse(text_value)
     if value is not None and tz is not None and precision >= 3:
         value = value.replace(tz=tz)

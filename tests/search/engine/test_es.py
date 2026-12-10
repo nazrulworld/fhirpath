@@ -1,9 +1,9 @@
 # _*_ coding: utf-8 _*_
-from fhirpath.search.engine.base import EngineResultBody
 import pytest
 
-from .dataset import DATASET_1
+from fhirpath.search.engine.base import EngineResultBody
 
+from .dataset import DATASET_1
 
 __author__ = "Md Nazrul Islam <email2nazrul@gmail.com>"
 

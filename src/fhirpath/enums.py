@@ -1,7 +1,7 @@
 # _*_ coding: utf-8 _*_
 import enum
 import operator
-from typing import Any, Callable
+from typing import Any
 
 __author__ = "Md Nazrul Islam <email2nazrul@gmail.com>"
 
@@ -157,22 +157,22 @@ class OPERATOR(enum.Enum):
     """ """
 
     # built-in
-    eq: Callable = operator.eq  # type: ignore[misc]
-    ne: Callable = operator.ne  # type: ignore[misc]
-    le: Callable = operator.le  # type: ignore[misc]
-    lt: Callable = operator.lt  # type: ignore[misc]
-    ge: Callable = operator.ge  # type: ignore[misc]
-    gt: Callable = operator.gt  # type: ignore[misc]
-    pos: Callable = operator.pos  # type: ignore[misc]
-    neg: Callable = operator.neg  # type: ignore[misc]
-    contains: Callable = operator.contains  # type: ignore[misc]
-    concat: Callable = operator.concat  # type: ignore[misc]
-    sub: Callable = operator.sub  # type: ignore[misc]
-    xor: Callable = operator.xor  # type: ignore[misc]
-    or_: Callable = operator.or_  # type: ignore[misc]
-    and_: Callable = operator.and_  # type: ignore[misc]
-    not_: Callable = operator.not_  # type: ignore[misc]
+    eq = operator.eq
+    ne = operator.ne
+    le = operator.le
+    lt = operator.lt
+    ge = operator.ge
+    gt = operator.gt
+    pos = operator.pos
+    neg = operator.neg
+    contains = operator.contains
+    concat = operator.concat
+    sub = operator.sub
+    xor = operator.xor
+    or_ = operator.or_
+    and_ = operator.and_
+    not_ = operator.not_
     # custom (FHIR)
-    ap: Callable = ap  # type: ignore[misc]
-    sa: Callable = sa  # type: ignore[misc]
-    eb: Callable = eb  # type: ignore[misc]
+    ap = ap
+    sa = sa
+    eb = eb

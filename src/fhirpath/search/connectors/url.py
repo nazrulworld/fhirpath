@@ -9,6 +9,7 @@ This module is part of SQLAlchemy and is released under
 the MIT License: http://www.opensource.org/licenses/mit-license.php
 --------------------------------------------------------------------
 """
+
 import re
 from collections.abc import Iterable
 from urllib.parse import parse_qsl, unquote
@@ -254,7 +255,7 @@ def _rfc_1738_unquote(text):
 def _parse_keyvalue_args(name):
     m = re.match(r"(\w+)://(.*)", name)
     if m is not None:
-        (name, args) = m.group(1, 2)
+        name, args = m.group(1, 2)
         opts = dict(parse_qsl(args))
         return URL(name, *opts)
     else:

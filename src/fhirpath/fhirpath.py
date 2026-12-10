@@ -27,7 +27,7 @@
 
 import datetime
 from decimal import Decimal
-from typing import Any, Dict, Iterator, List, Optional, Tuple
+from typing import Any, Dict, Iterator, List, Optional, Tuple, cast
 
 from .core import ast
 from .core.context import Environment, EvalContext
@@ -79,6 +79,13 @@ class FHIRPath:
     """An immutable FHIRPath collection bound to a resource and evaluation context."""
 
     __slots__ = ("_items", "_ctx", "_parent", "_name", "_root")
+    # set through object.__setattr__ in _init(); declared so that attribute access
+    # does not resolve through __getattr__ (navigation)
+    _items: Optional[List[Any]]
+    _ctx: EvalContext
+    _parent: Optional["FHIRPath"]
+    _name: Optional[str]
+    _root: bool
 
     def __init__(
         self,
@@ -115,11 +122,13 @@ class FHIRPath:
 
     def _collection(self) -> List[Any]:
         if self._items is None:  # pending navigation, computed on first use
-            parent = self._parent
+            # a pending navigation always has a parent and an element name
+            parent = cast(FHIRPath, self._parent)
             items = _ENGINE.navigate(
-                parent._collection(), self._name, term=parent._root
+                parent._collection(), cast(str, self._name), term=parent._root
             )
             object.__setattr__(self, "_items", items)
+            return items
         return self._items
 
     def __setattr__(self, key, value):
@@ -149,7 +158,8 @@ class FHIRPath:
             raise TypeError(
                 "only functions can be called, e.g. FHIRPath(r).name.count()"
             )
-        name = _KEYWORD_FUNCTIONS.get(self._name, self._name)
+        function_name = cast(str, self._name)  # a derived collection is named
+        name = _KEYWORD_FUNCTIONS.get(function_name, function_name)
         if name not in FUNCTIONS:
             raise AttributeError("unknown FHIRPath function %r" % name)
         ctx = self._parent._ctx

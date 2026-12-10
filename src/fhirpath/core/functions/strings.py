@@ -56,7 +56,7 @@ def substring(call: Call):
         return []
     if start < 0 or start >= len(value):
         return []
-    length = call.arg_integer(1) if call.has_arg(1) else MISSING
+    length: Any = call.arg_integer(1) if call.has_arg(1) else MISSING
     if length is MISSING:
         return [value[start:]]
     if length <= 0:
@@ -257,7 +257,7 @@ def decode(call: Call):
         else:
             return []
         return [data.decode("utf-8")]
-    except (binascii.Error, ValueError, UnicodeDecodeError):
+    except ValueError:  # binascii.Error and UnicodeDecodeError included
         return []
 
 

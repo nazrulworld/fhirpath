@@ -3,7 +3,7 @@
 
 import unicodedata
 from decimal import Decimal
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, cast
 
 from ..model import Node
 from ..types import (
@@ -104,7 +104,7 @@ def _grouped(node: Node, drop_id: bool) -> Dict[str, List[Node]]:
             continue
         if child.is_primitive and child.value is None:
             continue
-        groups.setdefault(child.name, []).append(child)
+        groups.setdefault(cast(str, child.name), []).append(child)
     return groups
 
 

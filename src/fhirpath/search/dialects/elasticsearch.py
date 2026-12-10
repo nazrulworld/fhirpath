@@ -1,5 +1,6 @@
 # _*_ coding: utf-8 _*_
 """ElasticSearch Dialect"""
+
 import logging
 import re
 

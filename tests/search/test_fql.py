@@ -1,34 +1,31 @@
 #!/usr/bin/env python
 # _*_ coding: utf-8 _*_
 """Tests for `fhirpath` package."""
+
 from datetime import datetime
 
 import pytest
 import pytz
 
-from fhirpath.enums import OPERATOR
-from fhirpath.enums import WhereConstraintType
+from fhirpath.enums import OPERATOR, WhereConstraintType
 from fhirpath.search.exceptions import ValidationError
-from fhirpath.search.fql.expressions import G_
-from fhirpath.search.fql.expressions import T_
-from fhirpath.search.fql.expressions import V_
-from fhirpath.search.fql.expressions import and_
-from fhirpath.search.fql.expressions import contains_
-from fhirpath.search.fql.expressions import eb_
-from fhirpath.search.fql.expressions import exists_
-from fhirpath.search.fql.expressions import in_
-from fhirpath.search.fql.expressions import not_exists_
-from fhirpath.search.fql.expressions import not_in_
-from fhirpath.search.fql.expressions import or_
-from fhirpath.search.fql.expressions import sa_
-from fhirpath.search.fql.types import ElementPath
-from fhirpath.search.fql.types import Term
-from fhirpath.search.fql.types import TermValue
-from fhirpath.search.interfaces import IQuery
-from fhirpath.search.interfaces import IQueryResult
-from fhirpath.search.interfaces.fql import IExistsTerm
-from fhirpath.search.interfaces.fql import IGroupTerm
-from fhirpath.search.interfaces.fql import ITerm
+from fhirpath.search.fql.expressions import (
+    G_,
+    T_,
+    V_,
+    and_,
+    contains_,
+    eb_,
+    exists_,
+    in_,
+    not_exists_,
+    not_in_,
+    or_,
+    sa_,
+)
+from fhirpath.search.fql.types import ElementPath, Term, TermValue
+from fhirpath.search.interfaces import IQuery, IQueryResult
+from fhirpath.search.interfaces.fql import IExistsTerm, IGroupTerm, ITerm
 from fhirpath.search.query import QueryBuilder
 from fhirpath.search.storage import PATH_INFO_STORAGE
 

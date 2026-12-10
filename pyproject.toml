@@ -42,7 +42,11 @@ test = [
     "pytest>=9.2.0",
     "pytest-cov",
     "pytest-mock",
-    "pytest-asyncio",
+    # pytest-asyncio 1.x calls asyncio.get_event_loop_policy(), which Python 3.16
+    # removed; 2.0 (pre-release, guards that call) is used only on the pre-release
+    # Python. Move every version to 2.x once 2.0.0 is final.
+    "pytest-asyncio>=1.4,<2; python_version < '3.16'",
+    "pytest-asyncio>=2.0.0a1,<3; python_version >= '3.16'",
     "pytest-docker-fixtures",
     # PostgreSQL search backend and the deprecated pg:// connector (both psycopg 3);
     # psycopg-binary has wheels for 3.15 from 3.3.6 on.

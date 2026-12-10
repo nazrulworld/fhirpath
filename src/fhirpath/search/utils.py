@@ -30,6 +30,7 @@ from fhirpath.thirdparty import Proxy
 
 from ..core.model import class_fields
 from ..enums import FHIR_VERSION
+from ..json import json_dumps, json_loads  # noqa: F401
 from ..utils import (  # noqa: F401  (re-exported, historically defined here)
     CONTAINS_PY_PACKAGE,
     expand_path,

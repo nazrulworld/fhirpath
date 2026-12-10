@@ -1,8 +1,9 @@
 # _*_ coding: utf-8 _*_
 """Implementation, the medium result collected from ES server"""
-from ..connectors.connection import Connection
+
 from fhirpath.enums import FHIR_VERSION
 
+from ..connectors.connection import Connection
 from .base import (
     Engine,
     EngineResult,
