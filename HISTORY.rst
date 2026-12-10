@@ -84,7 +84,7 @@ Infrastructure
 - Releases are published by a GitHub workflow with PyPI trusted publishing: tag ``v<version>``,
   the packages are staged on Test PyPI and published to PyPI after a maintainer approves.
   ``make release`` is gone.
-- Documentation is published to GitHub Pages (https://nazrulworld.github.io/fhirpath/); the
+- Documentation is published to GitHub Pages (https://nazrul.dk/fhirpath/); the
   Read the Docs configuration and ``tox.ini`` were removed.
 - The full code base is formatted with black and passes isort, flake8 and mypy; the
   ``lint-all`` CI job is now blocking.
