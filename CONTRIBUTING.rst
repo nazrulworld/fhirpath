@@ -157,7 +157,7 @@ or drop a Python version, change the classifiers, ``requires-python``,
 ``.travis.yml`` together; ``matrix-check`` fails until they agree.
 
 Documentation is published to GitHub Pages
-(https://nazrulworld.github.io/fhirpath/) by ``.github/workflows/docs.yml`` on
+(https://nazrul.dk/fhirpath/) by ``.github/workflows/docs.yml`` on
 every push to ``main``. If the build fails, the published site stays as it was.
 
 Releasing

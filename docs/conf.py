@@ -98,7 +98,7 @@ todo_include_todos = False
 html_theme = "alabaster"
 
 # Canonical URL of the published documentation (GitHub Pages).
-html_baseurl = "https://nazrulworld.github.io/fhirpath/"
+html_baseurl = "https://nazrul.dk/fhirpath/"
 
 # Theme options are theme-specific and customize the look and feel of a
 # theme further.  For a list of options available for each theme, see the

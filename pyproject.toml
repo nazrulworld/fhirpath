@@ -103,7 +103,7 @@ all = ["fhirpath[test,lint,docs,dev,release,postgresql]"]
 
 [project.urls]
 Homepage = "https://nazrul.me/fhirpath/"
-Documentation = "https://nazrulworld.github.io/fhirpath/"
+Documentation = "https://nazrul.dk/fhirpath/"
 Changelog = "https://github.com/nazrulworld/fhirpath/blob/main/HISTORY.rst"
 "CI: GitHub" = "https://github.com/nazrulworld/fhirpath/actions"
 "CI: Travis" = "https://app.travis-ci.com/github/nazrulworld/fhirpath"
