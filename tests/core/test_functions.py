@@ -2,6 +2,7 @@
 """Function catalog (spec examples and edge cases)."""
 
 from decimal import Decimal
+from typing import Any, List
 
 import pytest
 
@@ -10,7 +11,9 @@ from fhirpath.core.context import Terminology
 
 __author__ = "Md Nazrul Islam <email2nazrul@gmail.com>"
 
-T, F, E = [True], [False], []
+T: List[Any] = [True]
+F: List[Any] = [False]
+E: List[Any] = []
 
 PATIENT = {
     "resourceType": "Patient",

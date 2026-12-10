@@ -276,12 +276,19 @@ def _parse_component(
         exponent = int(symbol[3:] or 1)
         return D(10) ** exponent, {}, {}, pos + 1
     symbol, power = _split_exponent(symbol)
-    factor, dims = _atom(symbol)
-    return factor**power, {k: v * power for k, v in dims}, {symbol: power}, pos + 1
+    factor, atom_dims = _atom(symbol)
+    return (
+        factor**power,
+        {k: v * power for k, v in atom_dims},
+        {symbol: power},
+        pos + 1,
+    )
 
 
 def _parse_term(tokens, pos) -> Tuple[Decimal, Dict[str, int], Dict[str, int], int]:
-    factor, dims, terms = D(1), {}, {}
+    factor = D(1)
+    dims: Dict[str, int] = {}
+    terms: Dict[str, int] = {}
     if pos < len(tokens) and tokens[pos] == "/":
         operator = "/"
         pos += 1

@@ -6,7 +6,7 @@ Each function takes System values (never empty) and returns a System value, or
 """
 
 from decimal import ROUND_DOWN, Decimal, DivisionByZero, InvalidOperation, localcontext
-from typing import Any, Optional
+from typing import Any, NoReturn, Optional
 
 from ..evaluation import EvaluationError
 from ..types import (
@@ -29,7 +29,7 @@ __author__ = "Md Nazrul Islam <email2nazrul@gmail.com>"
 _TEMPORAL = (FPDate, FPDateTime, FPTime)
 
 
-def _type_error(op: str, a: Any, b: Any, expression: str):
+def _type_error(op: str, a: Any, b: Any, expression: str) -> NoReturn:
     raise EvaluationError(
         "operator '%s' cannot be applied to %s and %s"
         % (op, type(a).__name__, type(b).__name__),
@@ -107,7 +107,12 @@ def _divide(a: Decimal, b: Decimal) -> Optional[Decimal]:
             result = a / b
         except InvalidOperation, DivisionByZero, ArithmeticError:
             return None
-    if result == result.to_integral_value() and result.as_tuple().exponent > -1:
+    exponent = result.as_tuple().exponent  # 'n', 'N' or 'F' for NaN/Infinity
+    if (
+        result == result.to_integral_value()
+        and isinstance(exponent, int)
+        and exponent > -1
+    ):
         return result.quantize(Decimal("1.0"))
     return result
 

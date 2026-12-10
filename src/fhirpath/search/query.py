@@ -307,7 +307,7 @@ class QueryBuilder:
         self,
         unrestricted: bool = False,
         engine: typing.Optional["Engine"] = None,
-        async_result: bool = None,
+        async_result: typing.Optional[bool] = None,
     ) -> typing.Union["QueryResult", "AsyncQueryResult"]:
         """ """
         if async_result is not None:

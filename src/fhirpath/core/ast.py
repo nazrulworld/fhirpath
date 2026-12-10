@@ -7,7 +7,7 @@ cached and evaluated concurrently.
 
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Any, Optional, Tuple
+from typing import Any, List, Optional, Tuple, Union
 
 from .antlr4_grammer.FHIRPathExpressionParser import FHIRPathExpressionParser as P
 from .antlr4_grammer.FHIRPathExpressionVisitor import FHIRPathExpressionVisitor
@@ -141,7 +141,7 @@ def unescape(text: str) -> str:
     A ``\\u`` not followed by four hexadecimal digits is an error. Other unknown
     escapes drop the backslash (``'\\p'`` is ``'p'``).
     """
-    units = []
+    units: List[Union[str, int]] = []  # characters and UTF-16 code units
     pos = 0
     length = len(text)
     while pos < length:
@@ -371,7 +371,7 @@ class AstBuilder(FHIRPathExpressionVisitor):
 
 def type_specifier_from(node: Node) -> Optional[TypeSpecifier]:
     """Interpret a function argument (``ofType(FHIR.Patient)``) as a type specifier."""
-    names = []
+    names: List[str] = []
     while isinstance(node, Invocation):
         if not isinstance(node.right, Member):
             return None

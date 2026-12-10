@@ -259,7 +259,7 @@ class FHIRTypeInfo:
         return "<FHIRTypeInfo %s (%s)>" % (self.name, self.fhir_release.name)
 
 
-_TEMPORAL_ADAPTERS = {
+_TEMPORAL_ADAPTERS: Dict[str, TypeAdapter] = {
     "date": TypeAdapter(datetime.date),
     "dateTime": TypeAdapter(datetime.datetime),
     "instant": TypeAdapter(datetime.datetime),
@@ -288,7 +288,7 @@ def _parse_search_temporal(type_name: str, value: str) -> Any:
 
 def _field_annotation(model_class: Type["FHIRAbstractModel"], attr: str) -> Any:
     """Item annotation of a model field (Optional[...] and List[...] removed)."""
-    annotation = model_class.model_fields[attr].annotation
+    annotation: Any = model_class.model_fields[attr].annotation
     while True:
         origin = typing.get_origin(annotation)
         if origin is Union or origin is types.UnionType:
@@ -502,8 +502,8 @@ class BundleWrapper:
         url: URL,
         bundle_type="searchset",
         *,
-        base_url: URL = None,
-        init_data: Dict[str, Any] = None,
+        base_url: Optional[URL] = None,
+        init_data: Optional[Dict[str, Any]] = None,
     ):
         """ """
         self.fhir_version = engine.fhir_release

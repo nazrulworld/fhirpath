@@ -9,6 +9,7 @@ from decimal import (
     InvalidOperation,
     localcontext,
 )
+from typing import cast
 
 from ..types import Long, Quantity, round_half_away
 from ..values import MISSING, as_decimal, is_integer, is_number
@@ -117,7 +118,8 @@ def log(call: Call):
         raise call.error("base must be a number")
     if value <= 0 or base <= 0 or base == 1:
         raise call.error("logarithm undefined for input %s and base %s" % (value, base))
-    return _wrap(_decimal_op(lambda d: d.ln() / as_decimal(base).ln())(value))
+    base_ = cast(Decimal, as_decimal(base))  # is_number(base) checked above
+    return _wrap(_decimal_op(lambda d: d.ln() / base_.ln())(value))
 
 
 @function("power", 1)
@@ -131,7 +133,9 @@ def power(call: Call):
     if is_integer(value) and is_integer(exponent) and exponent >= 0:
         result = int(value) ** int(exponent)
         return [Long(result) if isinstance(value, Long) else result]
-    base, exp_ = as_decimal(value), as_decimal(exponent)
+    # both are numbers (checked above), so as_decimal() is not None
+    base = cast(Decimal, as_decimal(value))
+    exp_ = cast(Decimal, as_decimal(exponent))
     if base < 0 and exp_ != exp_.to_integral_value():
         return []
     if base == 0 and exp_ < 0:
@@ -149,7 +153,11 @@ def round_(call: Call):
         precision = 0
     if precision < 0:
         raise call.error("precision must be >= 0")
-    return _wrap(_apply(value, lambda n: round_half_away(as_decimal(n), precision)))
+    return _wrap(
+        _apply(
+            value, lambda n: round_half_away(cast(Decimal, as_decimal(n)), precision)
+        )
+    )
 
 
 @function("sqrt")
