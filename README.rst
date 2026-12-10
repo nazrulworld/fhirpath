@@ -11,7 +11,7 @@ Introduction
         :alt: CI (Travis)
 
 .. image:: https://github.com/nazrulworld/fhirpath/actions/workflows/docs.yml/badge.svg?branch=main
-        :target: https://nazrulworld.github.io/fhirpath/
+        :target: https://nazrul.dk/fhirpath/
         :alt: Documentation
 
 .. image:: https://codecov.io/gh/nazrulworld/fhirpath/branch/main/graph/badge.svg
