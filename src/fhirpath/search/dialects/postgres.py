@@ -882,12 +882,12 @@ class _Compiler:
 class PostgresDialect(DialectBase):
     """Compiles FQL :class:`~fhirpath.search.query.Query` objects to SQL."""
 
-    def compile(  # type: ignore[override]
+    def compile(
         self,
         query: Any,
         get_table: Callable[[str], Any],
         get_mapping: Callable[[str], Dict[str, Any]],
-        config: Any,
+        config: Any = None,
         all_resource_types: Optional[Sequence[str]] = None,
     ) -> CompiledQuery:
         """Compile ``query``.
@@ -899,6 +899,9 @@ class PostgresDialect(DialectBase):
             (search across all resource types).
         :raises ValidationError: page beyond ``config.max_result_window``.
         """
+        if config is None:
+            raise ValidationError("PostgresDialect.compile requires a config object")
+
         resource_types = [entry[0] for entry in query.get_from()]
         if not resource_types:
             if not all_resource_types:
