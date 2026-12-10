@@ -1,0 +1,11 @@
+Inside the Bundle (no resolver needed)
+  obs-1 subject             -> ['Sørensen']
+  obs-1 encounter status    -> ['finished']
+  pat-1 generalPractitioner -> ['Larsen']
+Contained resource
+  obs-contained performer   -> ['Jensen']
+With a resolver (your own store)
+  resolver asked for Patient/pat-2
+  obs-new subject           -> ['Anna Müller']
+  resolver asked for Patient/unknown
+  obs-lost subject          -> []

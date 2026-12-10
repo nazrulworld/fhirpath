@@ -1,0 +1,4 @@
+GET Observation?patient=pat-1&category=vital-signs
+total: 2
+  Observation/obs-1  Heart rate   72 beats/min
+  Observation/obs-2  Body weight  81.5 kg

@@ -1,0 +1,23 @@
+Objects created by setup() for Patient in schema fhirpath_docs:
+  extension btree_gist
+  extension pg_trgm
+  extension unaccent
+  function  fhirpath_docs.fhirpath_date_span
+  function  fhirpath_docs.fhirpath_fold
+  function  fhirpath_docs.fhirpath_like_escape
+  function  fhirpath_docs.patient__fhirpath_derive
+  function  fhirpath_docs.patient__fhirpath_sync
+  function  fhirpath_docs.patient__fhirpath_truncate
+  index     patient__date_path_span                     gist on patient__date
+  index     patient__date_rid                           btree on patient__date
+  index     patient__fhirpath_doc                       gin on patient
+  index     patient__fhirpath_ts                        btree on patient
+  index     patient__string_rid                         btree on patient__string
+  index     patient__string_skey_spg                    spgist on patient__string
+  index     patient__string_skey_trgm                   gin on patient__string
+  table     fhirpath_docs.fhirpath_search_path
+  table     fhirpath_docs.fhirpath_setup
+  table     fhirpath_docs.patient__date
+  table     fhirpath_docs.patient__string
+  trigger   patient__fhirpath_sync                      on patient
+  trigger   patient__fhirpath_truncate                  on patient

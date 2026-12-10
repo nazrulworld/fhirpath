@@ -1,0 +1,91 @@
+/* fhirpath documentation: landing page and card styling.
+ * Only Furo CSS variables are used, so light and dark mode follow the theme. */
+
+/* ---- Hero / banner ------------------------------------------------------ */
+/* Furo sets `[role=main] .container { padding: 0 }`; match its specificity. */
+[role=main] .fp-hero {
+  margin: 2.5rem 0 2rem;
+  padding: 2rem 1.75rem 1.5rem;
+  border-radius: 0.75rem;
+  background:
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--color-brand-primary) 14%, transparent),
+      transparent 70%),
+    var(--color-background-secondary);
+  border: 1px solid var(--color-background-border);
+}
+
+.fp-hero h1 {
+  margin-top: 0;
+  font-size: 2.4rem;
+  line-height: 1.15;
+}
+
+.fp-hero .fp-tagline {
+  font-size: 1.2rem;
+  line-height: 1.5;
+  color: var(--color-foreground-secondary);
+  margin: 0.5rem 0 1.25rem;
+}
+
+.fp-hero .sd-tab-set {
+  margin-bottom: 1rem;
+}
+
+[role=main] .fp-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+}
+
+.fp-buttons p {
+  margin: 0;
+}
+
+/* ---- Cards ---------------------------------------------------------------- */
+.fp-feature.sd-card {
+  border-color: var(--color-background-border);
+  background: var(--color-background-primary);
+}
+
+.fp-feature .sd-card-header {
+  font-size: 1.2rem;
+  font-weight: 600;
+  border-bottom: 2px solid var(--color-brand-primary);
+  background: var(--color-background-secondary);
+}
+
+.fp-feature .highlight pre {
+  font-size: 0.8rem;
+}
+
+.fp-backend.sd-card {
+  border-color: var(--color-background-border);
+  background: var(--color-background-secondary);
+}
+
+.fp-backend.sd-card:hover {
+  border-color: var(--color-brand-primary);
+}
+
+/* ---- Small screens -------------------------------------------------------- */
+@media (max-width: 40em) {
+  [role=main] .fp-hero {
+    padding: 1.25rem 1rem 1rem;
+  }
+
+  .fp-hero h1 {
+    font-size: 1.8rem;
+  }
+
+  .fp-hero .fp-tagline {
+    font-size: 1.05rem;
+  }
+}
+
+/* Code blocks never widen the page; they scroll inside themselves. */
+.highlight pre {
+  overflow-x: auto;
+  max-width: 100%;
+}

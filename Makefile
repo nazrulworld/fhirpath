@@ -63,11 +63,11 @@ coverage: ## check code coverage quickly with the default Python
 	$(BROWSER) htmlcov/index.html
 
 docs: ## generate Sphinx HTML documentation, including API docs
-	rm -f docs/fhirpath.rst
-	rm -f docs/modules.rst
-	sphinx-apidoc -o docs/ src/fhirpath src/fhirpath/core/antlr4_grammer
+	rm -f docs/api/fhirpath.rst
+	sphinx-apidoc --no-toc -o docs/api src/fhirpath src/fhirpath/core/antlr4_grammer
 	$(MAKE) -C docs clean
-	$(MAKE) -C docs html
+	sphinx-build -W --keep-going -b doctest docs docs/_build/doctest
+	sphinx-build -W --keep-going -b html docs docs/_build/html
 	$(BROWSER) docs/_build/html/index.html
 
 servedocs: docs ## compile the docs watching for changes

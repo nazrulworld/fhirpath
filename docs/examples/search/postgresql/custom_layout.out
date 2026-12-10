@@ -1,0 +1,18 @@
+Patients stored in fhirpath_docs_custom.patients (pid, doc, modified)
+### custom-family
+GET Patient?family=sorensen
+total: 1
+  match    Patient/pat-1
+
+### custom-birthdate
+GET Patient?birthdate=lt1980
+total: 2
+  match    Patient/pat-1
+  match    Patient/pat-3
+
+### custom-last-updated
+GET Patient?_lastUpdated=ge2024-06-02
+total: 2
+  match    Patient/pat-2
+  match    Patient/pat-3
+

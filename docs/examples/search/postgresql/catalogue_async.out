@@ -1,0 +1,147 @@
+### token-identifier
+GET Patient?identifier=http://example.org/mrn|MRN-002
+total: 1
+  match    Patient/pat-2
+
+### token-code
+GET Observation?code=http://loinc.org|8867-4
+total: 2
+  match    Observation/obs-1
+  match    Observation/obs-4
+
+### token-patient-category
+GET Observation?patient=pat-1&category=vital-signs
+total: 2
+  match    Observation/obs-1
+  match    Observation/obs-2
+
+### token-not
+GET Patient?gender:not=male
+total: 1
+  match    Patient/pat-2
+
+### string-starts-with
+GET Patient?family=sorensen
+total: 1
+  match    Patient/pat-1
+
+### string-folding
+GET Patient?family=MULLER
+total: 1
+  match    Patient/pat-2
+
+### string-exact
+GET Patient?family:exact=Müller
+total: 1
+  match    Patient/pat-2
+
+### string-contains
+GET Patient?family:contains=ll
+total: 1
+  match    Patient/pat-2
+
+### date-day
+GET Patient?birthdate=1974-12-25
+total: 1
+  match    Patient/pat-1
+
+### date-month
+GET Observation?date=2024-03
+total: 3
+  match    Observation/obs-1
+  match    Observation/obs-2
+  match    Observation/obs-3
+
+### date-prefix
+GET Encounter?date=ge2024-04-01
+total: 1
+  match    Encounter/enc-2
+
+### date-starts-after
+GET Observation?date=sa2024-01-01
+total: 4
+  match    Observation/obs-1
+  match    Observation/obs-2
+  match    Observation/obs-3
+  match    Observation/obs-5
+
+### reference-typed
+GET Observation?subject=Patient/pat-2
+total: 2
+  match    Observation/obs-4
+  match    Observation/obs-5
+
+### reference-id
+GET Patient?organization=org-1
+total: 2
+  match    Patient/pat-1
+  match    Patient/pat-2
+
+### reference-has
+GET Patient?_has:Observation:patient:code=8867-4
+total: 2
+  match    Patient/pat-1
+  match    Patient/pat-2
+
+### common-id
+GET Observation?_id=obs-1,obs-6
+total: 2
+  match    Observation/obs-1
+  match    Observation/obs-6
+
+### common-last-updated
+GET Patient?_lastUpdated=ge2024-06-01T12:04:00Z
+total: 2
+  match    Patient/pat-2
+  match    Patient/pat-3
+
+### missing
+GET Patient?telecom:missing=true
+total: 1
+  match    Patient/pat-3
+
+### sort
+GET Patient?_sort=-birthdate
+total: 3
+  match    Patient/pat-2
+  match    Patient/pat-1
+  match    Patient/pat-3
+
+### paging
+GET Observation?_count=2&_sort=_id&page=2
+total: 6
+  match    Observation/obs-3
+  match    Observation/obs-4
+
+### summary-count
+GET Observation?patient=pat-1&_summary=count
+total: 3
+
+### total-none
+GET Observation?category=laboratory&_total=none
+total: (not counted)
+  match    Observation/obs-3
+  match    Observation/obs-6
+
+### elements
+GET Patient?active=true&_elements=name,gender
+total: 2
+  match    Patient/pat-1
+           elements: gender, id, name, resourceType
+  match    Patient/pat-2
+           elements: gender, id, name, resourceType
+
+### include
+GET Observation?_id=obs-1&_include=Observation:encounter
+total: 1
+  match    Observation/obs-1
+  include  Encounter/enc-1
+
+### revinclude
+GET Patient?_id=pat-1&_revinclude=Observation:subject
+total: 1
+  match    Patient/pat-1
+  include  Observation/obs-1
+  include  Observation/obs-2
+  include  Observation/obs-3
+
