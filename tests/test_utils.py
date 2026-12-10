@@ -41,7 +41,7 @@ def test_uninitialized_proxy_raises() -> None:
 
 
 def test_initialize_returns_proxy_and_runs_callbacks() -> None:
-    seen = []
+    seen: list[_Target] = []
     p = Proxy()
     p.attach_callback(seen.append)
     target = _Target()
@@ -73,8 +73,14 @@ def test_thirdparty_names_are_deprecated(name: str, replacement: str) -> None:
 
     with pytest.warns(DeprecationWarning, match=replacement):
         obj = getattr(fhirpath.thirdparty, name)
+    # A module-level placeholder (e.g. ``Proxy = None``) would bypass the module
+    # ``__getattr__``: no warning and the wrong object.
     if name == "Proxy":
         assert obj is Proxy
+    else:
+        from fhirpath.thirdparty.werkzeug import ImmutableDict
+
+        assert obj is ImmutableDict
 
 
 @pytest.mark.parametrize(

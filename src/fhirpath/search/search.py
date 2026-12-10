@@ -334,6 +334,7 @@ class SearchContext(object):
                 "'async_result' is no longer used, as Engine has that info already. "
                 "this parameter will be removed in future release.",
                 category=DeprecationWarning,
+                stacklevel=2,
             )
 
         self.definitions = self.get_parameters_definition(self.engine.fhir_release)

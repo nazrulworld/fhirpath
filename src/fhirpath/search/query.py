@@ -336,6 +336,7 @@ class QueryBuilder:
                 "'async_result' is no longer used, as Engine has that info already. "
                 "this parameter will be removed in future release.",
                 category=DeprecationWarning,
+                stacklevel=2,
             )
         if not self._finalized and (engine or self._engine):
             self.finalize(engine)

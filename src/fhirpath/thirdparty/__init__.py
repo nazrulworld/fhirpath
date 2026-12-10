@@ -5,13 +5,18 @@ This package will be removed in the next major release.
 """
 
 import warnings
+from typing import TYPE_CHECKING
 
 __all__ = ["ImmutableDict", "Proxy"]
 
-# Explicitly define exported names so `__all__` entries exist at module scope.
-# Actual objects are resolved lazily in `__getattr__`.
-ImmutableDict = None
-Proxy = None
+if TYPE_CHECKING:
+    # Declares the exported names for static analysis (type checkers, CodeQL's
+    # "explicit export is not defined"). They must NOT exist at run time: module
+    # ``__getattr__`` is only called for missing names, and it is what emits the
+    # DeprecationWarning and returns the real object.
+    from fhirpath.utils import Proxy
+
+    from .werkzeug import ImmutableDict
 
 _REPLACEMENTS = {
     "Proxy": "fhirpath.utils.Proxy",
