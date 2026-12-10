@@ -41,7 +41,9 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - name: Install lint tools
-        run: python -m pip install -e ".[lint]"
+        # psycopg ships type information: with the postgresql extra installed, mypy
+        # checks the PostgreSQL backend against it instead of treating it as Any.
+        run: python -m pip install -e ".[lint,postgresql]"
       - name: Find changed Python files
         id: changed
         env:
@@ -108,7 +110,9 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - name: Install lint tools
-        run: python -m pip install -e ".[lint]"
+        # psycopg ships type information: with the postgresql extra installed, mypy
+        # checks the PostgreSQL backend against it instead of treating it as Any.
+        run: python -m pip install -e ".[lint,postgresql]"
       - name: black
         run: black --check src/fhirpath tests scripts
       - name: isort

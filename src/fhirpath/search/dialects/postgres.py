@@ -25,7 +25,7 @@ import json
 import logging
 import re
 import zoneinfo
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple, TypeAlias
 
 from psycopg import sql
 from psycopg.types.json import Jsonb
@@ -64,7 +64,7 @@ _DATE_RE = re.compile(
 )
 
 Fragment = Tuple[sql.Composable, List[Any]]
-_Composed = sql.Composed  # alias: CompiledQuery has a field named ``sql``
+_Composed: TypeAlias = sql.Composed  # CompiledQuery has a field named ``sql``
 
 
 @dataclasses.dataclass(frozen=True)
