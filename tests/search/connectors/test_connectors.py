@@ -138,3 +138,13 @@ def test_pg_factory_honours_klass():
         "pg",
         "fhir_db",
     )
+
+
+def test_pg_factory_accepts_a_dotted_klass_path():
+    """Like every ``ConnectionFactory``, ``klass`` may be a dotted import path."""
+    factory = pg.PostgresConnectionFactory(
+        "pg://postgres@localhost/fhir_db",
+        "fhirpath.search.connectors.factory.pg.PostgresConnection",
+    )
+    assert factory.klass is pg.PostgresConnection
+    assert factory.url.database == "fhir_db"

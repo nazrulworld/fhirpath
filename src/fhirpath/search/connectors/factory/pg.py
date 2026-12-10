@@ -155,11 +155,10 @@ class PostgresConnectionFactory(ConnectionFactory):
     def __init__(self, url: Union[str, URL], klass: Optional[Any] = None) -> None:
         """
         :param url: the connection URL.
-        :param klass: a connection class with a ``from_url`` class method; the
-            default is :class:`PostgresConnection`.
+        :param klass: a connection class with a ``from_url`` class method, or
+            its dotted import path; the default is :class:`PostgresConnection`.
         """
-        self.url = _as_url(url)
-        self.klass = klass
+        ConnectionFactory.__init__(self, _as_url(url), klass)
 
     @staticmethod
     def create_pool(url: Union[str, URL]) -> ConnectionPool:
