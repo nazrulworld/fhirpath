@@ -77,7 +77,6 @@ def test_choice_type_date_covers_every_variant():
 
 def test_coupled_period_bounds_join_on_occurrence():
     """Rule 11: COUPLED date leaves under a repeating element share ``ord``."""
-    engine = make_unit_engine()
     group = G_(
         T_("Patient.name.period.start") >= "2000",
         T_("Patient.name.period.end") <= "2010",
