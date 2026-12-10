@@ -6,7 +6,7 @@ from warnings import warn
 from zope.interface import implementer
 
 from fhirpath.enums import EngineQueryType, TotalMode
-from fhirpath.thirdparty import Proxy
+from fhirpath.utils import Proxy
 
 from ..enums import FHIR_VERSION
 from .constraints import required_finalized, required_not_finalized
@@ -140,8 +140,7 @@ class Query:
 
     def __proxy__(self):
         """ """
-        proxied = Proxy().initialize(self)
-        return proxied
+        return Proxy().initialize(self)
 
 
 @implementer(IQueryBuilder)

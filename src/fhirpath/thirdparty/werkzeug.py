@@ -1,6 +1,18 @@
-"""https://github.com/pallets/werkzeug/blob/master/src/werkzeug/_compat.py"""
+"""Deprecated: use ``types.MappingProxyType``.
 
+Copied from https://github.com/pallets/werkzeug/blob/master/src/werkzeug/_compat.py
+This module will be removed in the next major release.
+"""
+
+import warnings
 from itertools import repeat
+
+warnings.warn(
+    "fhirpath.thirdparty.werkzeug is deprecated and will be removed in the next major "
+    "release; use types.MappingProxyType instead.",
+    DeprecationWarning,
+    stacklevel=2,
+)
 
 iteritems = lambda d, *args, **kwargs: iter(d.items(*args, **kwargs))  # noqa: E731
 

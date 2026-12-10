@@ -9,7 +9,6 @@ Subpackages
 
    fhirpath.core
    fhirpath.search
-   fhirpath.thirdparty
 
 Submodules
 ----------

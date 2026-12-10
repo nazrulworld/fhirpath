@@ -19,8 +19,6 @@ from typing import (
     Type,
 )
 
-from fhirpath.thirdparty import Proxy
-
 from .enums import FHIR_VERSION
 from .json import json_dumps, json_loads  # noqa: F401
 
@@ -206,6 +204,50 @@ def expand_path(path_: Text) -> Text:
         real_path = real_path[: -len(os.sep)]
 
     return real_path
+
+
+class Proxy:
+    """Create a proxy or placeholder for another object.
+
+    Originally adapted from peewee's ``Proxy`` (3.9.4); the target is held as
+    a strong reference and attributes cannot be set through the proxy.
+    """
+
+    __slots__ = ("obj", "_callbacks")
+
+    def __init__(self):
+        self._callbacks = []
+        self.initialize(None)
+
+    def initialize(self, obj):
+        self.obj = obj
+        for callback in self._callbacks:
+            callback(obj)
+        return self
+
+    def attach_callback(self, callback):
+        self._callbacks.append(callback)
+        return callback
+
+    def __enter__(self):
+        if self.obj is None:
+            raise AttributeError("Cannot use uninitialized Proxy.")
+        return self.obj.__enter__()
+
+    def __exit__(self, *exc_info):
+        if self.obj is None:
+            raise AttributeError("Cannot use uninitialized Proxy.")
+        return self.obj.__exit__(*exc_info)
+
+    def __getattr__(self, attr):
+        if self.obj is None:
+            raise AttributeError("Cannot use uninitialized Proxy.")
+        return getattr(self.obj, attr)
+
+    def __setattr__(self, attr, value):
+        if attr not in self.__slots__:
+            raise AttributeError("Cannot set attribute on proxy.")
+        return super().__setattr__(attr, value)
 
 
 def proxy(obj):

@@ -26,17 +26,18 @@ from pydantic import ValidationError as PydanticValidationError
 from yarl import URL
 from zope.interface import implementer
 
-from fhirpath.thirdparty import Proxy
-
 from ..core.model import class_fields
 from ..enums import FHIR_VERSION
 from ..json import json_dumps, json_loads  # noqa: F401
 from ..utils import (  # noqa: F401  (re-exported, historically defined here)
     CONTAINS_PY_PACKAGE,
+    Proxy,
     expand_path,
     lookup_all_fhir_domain_resource_classes,
     lookup_fhir_class,
     lookup_fhir_class_path,
+    proxy,
+    unwrap_proxy,
 )
 from .interfaces import IPathInfoContext
 from .storage import PATH_INFO_STORAGE
@@ -149,23 +150,6 @@ def builder(func):
         return result
 
     return _copy
-
-
-def proxy(obj):
-    """Making proxy of any object"""
-    try:
-        return obj.__proxy__()
-    except AttributeError:
-        # trying to make ourself
-        p_obj = Proxy()
-        p_obj.initialize(obj)
-        return p_obj
-
-
-def unwrap_proxy(proxy_obj):
-    """ """
-    assert isinstance(proxy_obj, Proxy)
-    return proxy_obj.obj
 
 
 class EmptyPathInfoContext:
