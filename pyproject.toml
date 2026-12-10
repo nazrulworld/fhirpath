@@ -44,13 +44,8 @@ test = [
     "pytest-mock",
     "pytest-asyncio",
     "pytest-docker-fixtures",
-    # psycopg2 backs the deprecated connectors.factory.pg shim; remove with it.
-    # 2.9.13 is the first release with wheels for every supported Python (3.14 and
-    # 3.15); pre-release Pythons build psycopg2 from source against the system libpq
-    # (libpq-dev, installed in that CI job).
-    "psycopg2-binary>=2.9.13,<3; python_version < '3.16'",
-    "psycopg2>=2.9.13,<3; python_version >= '3.16'",
-    # PostgreSQL search backend; psycopg-binary has wheels for 3.15 from 3.3.6 on.
+    # PostgreSQL search backend and the deprecated pg:// connector (both psycopg 3);
+    # psycopg-binary has wheels for 3.15 from 3.3.6 on.
     # Binary wheels lag behind pre-release Pythons, where the pure-Python build uses
     # the system libpq (installed in that CI job).
     "psycopg[binary]>=3.3.6,<4; python_version < '3.16'",

@@ -50,7 +50,7 @@ def test_es_factory_complex_url_params():
 
 
 def test_pg_factory_is_deprecated():
-    """The psycopg2 ``pg://`` connector is deprecated in favour of
+    """The ``pg://`` connector is deprecated in favour of
     ``factory.postgresql`` (constitution IV: one MINOR release with a warning)."""
     import importlib
     import sys

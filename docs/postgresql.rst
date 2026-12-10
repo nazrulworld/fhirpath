@@ -183,6 +183,9 @@ partial-precision dates and ``sa``/``eb`` (ES: errors), absolute-URL references,
 Deprecated
 ----------
 
-``fhirpath.search.connectors.factory.pg`` (psycopg2, ``pg://``) is deprecated in
-favour of ``fhirpath.search.connectors.factory.postgresql`` (psycopg 3,
-``postgresql://``) and will be removed in the next major release.
+``fhirpath.search.connectors.factory.pg`` (``pg://``) is deprecated in favour of
+``fhirpath.search.connectors.factory.postgresql`` (``postgresql://``) and will be
+removed in the next major release. It is now a thin layer over the psycopg 3
+connector: ``raw_connection`` and ``get_cursor()`` hand out psycopg 3 objects, and
+``get_cursor(row_factory=psycopg.rows.dict_row)`` replaces psycopg2's
+``RealDictCursor``.

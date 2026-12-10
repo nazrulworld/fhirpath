@@ -162,7 +162,8 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - name: Build headers for dependencies without pre-release wheels
-        # lxml and psycopg2 rarely publish wheels for an alpha Python; build them from source.
+        # lxml and psycopg-binary rarely publish wheels for an alpha Python: build lxml from
+        # source and run psycopg on the system libpq.
         if: matrix.experimental == true
         run: sudo apt-get update -q && sudo apt-get install -y -q libxml2-dev libxslt1-dev libpq-dev
       - name: Install

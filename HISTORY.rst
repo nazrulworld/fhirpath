@@ -46,8 +46,9 @@ Fixes (FHIR search conformance; they also change Elasticsearch results)
 
 Deprecated
 
-- ``fhirpath.search.connectors.factory.pg`` (psycopg2, ``pg://``): use
-  ``connectors.factory.postgresql``; it will be removed in the next major release.
+- ``fhirpath.search.connectors.factory.pg`` (``pg://``): use
+  ``connectors.factory.postgresql`` (``postgresql://``); it will be removed in the next
+  major release.
 - Search modifiers outside the FHIR R4 rules that the library accepted so far:
   ``:exists``, ``:not`` on non-token parameters, ``:above``/``:below`` on string,
   date, number and quantity, ``:contains`` on token, reference and uri. They emit a
@@ -55,6 +56,15 @@ Deprecated
 
 Breaking
 
+- ``connectors.factory.pg`` (``pg://``) runs on psycopg 3 instead of psycopg2 and needs
+  ``fhirpath[postgresql]``; psycopg2 is no longer a dependency. ``raw_connection``
+  yields a ``psycopg.Connection``, ``get_cursor(cursor_factory=...)`` takes a psycopg 3
+  cursor class and the new ``row_factory=`` (e.g. ``psycopg.rows.dict_row``) replaces
+  psycopg2 cursor classes such as ``RealDictCursor``, ``get_cursor()`` rolls back unless
+  ``commit=True``, ``server_info()`` returns a ``psycopg.ConnectionInfo``, ``fetch``/
+  ``count`` are the search backend's instead of no-ops, and ``create(url, klass)`` uses
+  ``klass``. An exception to constitution IV (no deprecation release first), accepted
+  to drop the psycopg2 dependency.
 - Python 3.14 or newer is required; 3.14 and 3.15 are tested, 3.16 is tracked as a pre-release.
 
 Infrastructure
