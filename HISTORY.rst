@@ -42,6 +42,12 @@ Fixes (FHIR search conformance; they also change Elasticsearch results)
   ``birthdate:exact``), now raises ``ValidationError`` naming the parameter and the
   modifier instead of being ignored (https://hl7.org/fhir/R4/search.html#modifiers).
 
+Other fixes
+
+- ``EvaluationError`` and ``FHIRPathSyntaxError`` can be pickled and copied (a syntax
+  error raised in a worker process used to fail with ``TypeError``); their ``args`` now
+  hold every constructor argument (``msg, expression[, line, column]``).
+
 - The package ships ``py.typed`` (PEP 561), so type checkers use its annotations.
 
 Deprecated
@@ -65,6 +71,10 @@ Breaking
   ``count`` are the search backend's instead of no-ops, and ``create(url, klass)`` uses
   ``klass``. An exception to constitution IV (no deprecation release first), accepted
   to drop the psycopg2 dependency.
+- ``Engine``, ``Query``, ``QueryBuilder``, ``QueryResult``, ``LimitClause`` and ``BaseTerm``
+  no longer derive from ``abc.ABC`` (none had abstract methods), and
+  ``DialectBase.compile`` takes ``(query, *args, **kwargs)``, as each dialect takes its own
+  backend-specific arguments.
 - Python 3.14 or newer is required; 3.14 and 3.15 are tested, 3.16 is tracked as a pre-release.
 
 Infrastructure
@@ -76,6 +86,10 @@ Infrastructure
   ``make release`` is gone.
 - Documentation is published to GitHub Pages (https://nazrulworld.github.io/fhirpath/); the
   Read the Docs configuration and ``tox.ini`` were removed.
+- The full code base is formatted with black and passes isort, flake8 and mypy; the
+  ``lint-all`` CI job is now blocking.
+- ``Pipfile`` and ``Pipfile.lock`` were removed: contributors set up a plain ``venv``
+  (see ``CONTRIBUTING.rst``).
 
 
 0.10.5 (2020-12-17)
