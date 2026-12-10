@@ -1,5 +1,14 @@
 # _*_ coding: utf-8 _*_
+"""Deprecated psycopg2 PostgreSQL connection (URL scheme ``pg://``).
+
+.. deprecated:: 1.0.0
+    Use :mod:`fhirpath.search.connectors.factory.postgresql` (psycopg 3, sync
+    and asyncio, URL scheme ``postgresql://``). This module will be removed in
+    the next major release.
+"""
+
 import logging
+import warnings
 from contextlib import contextmanager
 
 from psycopg2.pool import SimpleConnectionPool
@@ -14,6 +23,13 @@ from . import ConnectionFactory
 __author__ = "Md Nazrul Islam <email2nazrul@gmail.com>"
 
 logger = logging.getLogger("fhirpath.connectors.factory.pg")
+
+warnings.warn(
+    "fhirpath.search.connectors.factory.pg (psycopg2, 'pg://') is deprecated; "
+    "use fhirpath.search.connectors.factory.postgresql ('postgresql://', psycopg 3)",
+    DeprecationWarning,
+    stacklevel=2,
+)
 
 
 class PostgresConnection(Connection):

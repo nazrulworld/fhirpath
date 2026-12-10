@@ -1,24 +1,19 @@
 # _*_ coding: utf-8 _*_
 import re
 from urllib.parse import urlencode
-from pytest import raises
+
 import pytest
-from fhirpath import Q_
-from fhirpath.enums import FHIR_VERSION
-from fhirpath.enums import OPERATOR
-from fhirpath.enums import MatchType
-from fhirpath.enums import SortOrderType
-from fhirpath.search.interfaces.fql import IGroupTerm
-from fhirpath.search.search import Search
-from fhirpath.search.search import AsyncSearch
-from fhirpath.search.search import SearchContext
-from fhirpath.search.exceptions import ValidationError
-
-from fhir.resources.R4B.patient import Patient
-from fhir.resources.R4B.observation import Observation
-from fhir.resources.R4B.practitioner import Practitioner
 from fhir.resources.R4B.medicationrequest import MedicationRequest
+from fhir.resources.R4B.observation import Observation
+from fhir.resources.R4B.patient import Patient
+from fhir.resources.R4B.practitioner import Practitioner
+from pytest import raises
 
+from fhirpath import Q_
+from fhirpath.enums import FHIR_VERSION, OPERATOR, MatchType, SortOrderType
+from fhirpath.search.exceptions import ValidationError
+from fhirpath.search.interfaces.fql import IGroupTerm
+from fhirpath.search.search import AsyncSearch, Search, SearchContext
 
 __author__ = "Md Nazrul Islam<email2nazrul@gmail.com>"
 
@@ -206,7 +201,9 @@ def test_parameter_normalization_prefix(engine):
 
     # reference
     _, value_pack, _ = context.normalize_param("organization", ["necker"])[0]
-    assert value_pack == ("eq", "necker")
+    # a bare id is qualified with the parameter's target type
+    # (https://hl7.org/fhir/R4/search.html#reference)
+    assert value_pack == ("eq", "Organization/necker")
 
 
 def test_create_term(engine):
@@ -688,21 +685,31 @@ def test_search_identifier_modifier(es_data, engine):
     # [param-ref]:identifier=[system]|[value]: the value of [code] matches an
     # reference.identifier.value, and the value of [system] matches the system
     # property of the Identifier
-    params = (("subject:identifier", "CPR|240365-0002",),)
+    params = (
+        (
+            "subject:identifier",
+            "CPR|240365-0002",
+        ),
+    )
     bundle = Search(search_context, params=params)()
     assert bundle.total == 1
 
-    params = (("subject:identifier", "CPR|123456789",),)
+    params = (
+        (
+            "subject:identifier",
+            "CPR|123456789",
+        ),
+    )
     bundle = Search(search_context, params=params)()
     assert bundle.total == 0
 
-    # TODO: not working yet, when omitting the system, the search is applied only
-    # on the value (it should also filter by empty system)
     # [param-ref]:identifier=|[code]: the value of [code] matches a
     # reference.identifier.value, and the Identifier has no system property
+    # (https://hl7.org/fhir/R4/search.html#token). The stored identifier has the
+    # system "CPR", so it must not match.
     params = (("subject:identifier", "|240365-0002"),)
     bundle = Search(search_context, params=params)()
-    assert bundle.total == 1
+    assert bundle.total == 0
 
     params = (("subject:identifier", "|123456789"),)
     bundle = Search(search_context, params=params)()
@@ -710,7 +717,12 @@ def test_search_identifier_modifier(es_data, engine):
 
     # [param-ref]:identifier=[system]|: any element where the value of [system] matches
     # the system property of the Identifier
-    params = (("subject:identifier", "CPR|",),)
+    params = (
+        (
+            "subject:identifier",
+            "CPR|",
+        ),
+    )
     bundle = Search(search_context, params=params)()
     assert bundle.total == 1
 
@@ -751,7 +763,10 @@ def test_search_negative_address(es_data, engine):
     bundle = fhir_search()
     assert bundle.total == 0
     params = (
-        ("_profile:not", "urn:oid:002.160,urn:oid:002.260,http://hl7.org/fhir/Other",),
+        (
+            "_profile:not",
+            "urn:oid:002.160,urn:oid:002.260,http://hl7.org/fhir/Other",
+        ),
     )
     fhir_search = Search(search_context, params=params)
     bundle = fhir_search()
@@ -1284,7 +1299,7 @@ async def test_async_search_revinclude(es_data, async_engine):
 
 
 def test_search_fhirpath_reference_analyzer(es_data, engine):
-    """ References need to be indexed in a special way in order to be found"""
+    """References need to be indexed in a special way in order to be found"""
     search_context = SearchContext(engine, "Observation")
 
     # search Normal
@@ -1728,3 +1743,86 @@ def test_search_patient_with_name(es_data, engine):
     fhir_search = Search(search_context, params=params)
     bundle = fhir_search()
     assert bundle.total == 1
+
+
+def test_strip_code_system():
+    """Token search on a primitive ``code``: ``system|code`` and ``|code`` mean
+    ``code`` (https://hl7.org/fhir/R4/search.html#token)."""
+    from fhirpath.search.search import strip_code_system
+
+    gender = "http://hl7.org/fhir/administrative-gender"
+    assert strip_code_system(("eq", f"{gender}|female")) == ("eq", "female")
+    assert strip_code_system(("eq", "|female")) == ("eq", "female")
+    assert strip_code_system(("eq", "female")) == ("eq", "female")
+    assert strip_code_system((None, [("eq", f"{gender}|male"), ("eq", "female")])) == (
+        None,
+        [("eq", "male"), ("eq", "female")],
+    )
+
+
+@pytest.mark.parametrize(
+    "value, mode",
+    [("accurate", "ACCURATE"), ("estimate", "ESTIMATE"), ("none", "NONE")],
+)
+def test_total_parameter_reaches_the_query(value, mode):
+    """``_total`` (https://hl7.org/fhir/R4/search.html#total) is carried by the
+    FQL query; engines decide how to compute it."""
+    from fhirpath.enums import TotalMode
+    from tests.search.postgresql._helpers import make_unit_engine
+
+    engine = make_unit_engine()
+    search = Search(SearchContext(engine, "Patient"), params=(("_total", value),))
+    search.chained_references = []
+    assert search.build()._query.get_total() is TotalMode[mode]
+
+
+def test_total_parameter_rejects_unknown_values():
+    from tests.search.postgresql._helpers import make_unit_engine
+
+    engine = make_unit_engine()
+    search = Search(SearchContext(engine, "Patient"), params=(("_total", "most"),))
+    search.chained_references = []
+    with pytest.raises(ValidationError, match="_total"):
+        search.build()
+
+
+@pytest.mark.parametrize(
+    "value", ["2016", "2016-04", "2016-04-30", "2016-04-30T10:00Z"]
+)
+def test_partial_dates_on_instant_elements(value):
+    """Search values may be less precise than an ``instant`` element
+    (https://hl7.org/fhir/R4/search.html#date)."""
+    from fhirpath.enums import FHIR_VERSION
+    from fhirpath.search.utils import PathInfoContext
+
+    context = PathInfoContext.context_from_path(
+        "DocumentReference.date", FHIR_VERSION.R4
+    )
+    validated = context.validate_value(value)  # accepted (no ValueError)
+    if len(value) <= 7:
+        # year / month precision is kept as text; the engines expand it to a range
+        assert validated == value
+
+
+@pytest.mark.parametrize("value", ["2016-13", "2016-02-30"])
+def test_impossible_dates_on_instant_elements(value):
+    from fhirpath.enums import FHIR_VERSION
+    from fhirpath.search.utils import PathInfoContext
+
+    context = PathInfoContext.context_from_path(
+        "DocumentReference.date", FHIR_VERSION.R4
+    )
+    with pytest.raises(ValueError):
+        context.validate_value(value)
+
+
+def test_choice_paths_that_cannot_match_are_skipped():
+    """``Immunization.occurrence[x]`` has a string variant: a ``ge`` date prefix
+    cannot apply to it and must not fail the search."""
+    from tests.search.postgresql._helpers import make_unit_engine
+
+    engine = make_unit_engine()
+    search = Search(SearchContext(engine, "Immunization"), params=(("date", "ge2012"),))
+    search.chained_references = []
+    group = list(search.build()._query.get_where())[0]
+    assert [str(t.path) for t in group.terms] == ["Immunization.occurrenceDateTime"]

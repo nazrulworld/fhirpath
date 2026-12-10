@@ -7,14 +7,14 @@ __author__ = "Md Nazrul Islam <email2nazrul@gmail.com>"
 
 
 class FHIR_VERSION(enum.Enum):
-    """Release:str : Version:str """
+    """Release:str : Version:str"""
 
-    DEFAULT: str = "R4B"
-    STU3: str = "3.0.2"
-    R4: str = "4.0.1"
-    R4B: str = "4.3.0"
-    DSTU2: str = "1.0.2"
-    R5: str = "5.0.0"
+    DEFAULT = "R4B"
+    STU3 = "3.0.2"
+    R4 = "4.0.1"
+    R4B = "4.3.0"
+    DSTU2 = "1.0.2"
+    R5 = "5.0.0"
 
     @staticmethod
     def normalize(item):
@@ -45,34 +45,34 @@ class FHIR_VERSION(enum.Enum):
 class SortOrderType(enum.Enum):
     """ """
 
-    ASC: str = "asc"
-    DESC: str = "desc"
+    ASC = "asc"
+    DESC = "desc"
 
 
 @enum.unique
 class MatchType(enum.Enum):
     """ """
 
-    ANY: str = "ANY"
-    ALL: str = "ALL"
-    ONE: str = "ONE"
-    NONE: str = "NONE"
+    ANY = "ANY"
+    ALL = "ALL"
+    ONE = "ONE"
+    NONE = "NONE"
 
 
 @enum.unique
 class TermMatchType(enum.Enum):
     """ """
 
-    EXACT: str = "EXACT"
-    STARTWITH: str = "STARTWITH"
-    ENDWITH: str = "ENDWITH"
-    FULLTEXT: str = "FULLTEXT"
+    EXACT = "EXACT"
+    STARTWITH = "STARTWITH"
+    ENDWITH = "ENDWITH"
+    FULLTEXT = "FULLTEXT"
 
 
 @enum.unique
 class GroupType(enum.Enum):
-    DECOUPLED: str = "DECOUPLED"
-    COUPLED: str = "COUPLED"
+    DECOUPLED = "DECOUPLED"
+    COUPLED = "COUPLED"
 
 
 @enum.unique
@@ -80,20 +80,50 @@ class WhereConstraintType(enum.Enum):
     """ """
 
     # normal key, value conditional
-    T1: str = "T1"
+    T1 = "T1"
     # constraint certain FHIR Resource type
-    T2: str = "T2"
+    T2 = "T2"
     # complex constraint with subpath
-    T3: str = "T3"
+    T3 = "T3"
 
 
 @enum.unique
 class EngineQueryType(enum.Enum):
-    """" """
+    """ " """
 
-    DDL: str = "DDL"
-    DML: str = "DML"
-    COUNT: str = "COUNT"
+    DDL = "DDL"
+    DML = "DML"
+    COUNT = "COUNT"
+
+
+@enum.unique
+class TotalMode(enum.Enum):
+    """How a search reports ``Bundle.total`` (FHIR ``_total``).
+
+    https://hl7.org/fhir/R4/search.html#total
+
+    * ``ACCURATE``: the exact number of matches (default).
+    * ``ESTIMATE``: an approximate number, computed without counting every match.
+    * ``NONE``: no total is reported.
+    """
+
+    ACCURATE = "accurate"
+    ESTIMATE = "estimate"
+    NONE = "none"
+
+    @classmethod
+    def from_param(cls, value: str) -> "TotalMode":
+        """``TotalMode`` for a ``_total`` search parameter value.
+
+        :raises ValueError: when ``value`` is not ``accurate``, ``estimate`` or
+            ``none``.
+        """
+        try:
+            return cls(value)
+        except ValueError:
+            raise ValueError(
+                f"'_total' must be one of accurate, estimate, none; got {value!r}"
+            ) from None
 
 
 def sa(a: Any, b: Any) -> Any:
@@ -127,22 +157,22 @@ class OPERATOR(enum.Enum):
     """ """
 
     # built-in
-    eq: Callable = operator.eq
-    ne: Callable = operator.ne
-    le: Callable = operator.le
-    lt: Callable = operator.lt
-    ge: Callable = operator.ge
-    gt: Callable = operator.gt
-    pos: Callable = operator.pos
-    neg: Callable = operator.neg
-    contains: Callable = operator.contains
-    concat: Callable = operator.concat
-    sub: Callable = operator.sub
-    xor: Callable = operator.xor
-    or_: Callable = operator.or_
-    and_: Callable = operator.and_
-    not_: Callable = operator.not_
+    eq: Callable = operator.eq  # type: ignore[misc]
+    ne: Callable = operator.ne  # type: ignore[misc]
+    le: Callable = operator.le  # type: ignore[misc]
+    lt: Callable = operator.lt  # type: ignore[misc]
+    ge: Callable = operator.ge  # type: ignore[misc]
+    gt: Callable = operator.gt  # type: ignore[misc]
+    pos: Callable = operator.pos  # type: ignore[misc]
+    neg: Callable = operator.neg  # type: ignore[misc]
+    contains: Callable = operator.contains  # type: ignore[misc]
+    concat: Callable = operator.concat  # type: ignore[misc]
+    sub: Callable = operator.sub  # type: ignore[misc]
+    xor: Callable = operator.xor  # type: ignore[misc]
+    or_: Callable = operator.or_  # type: ignore[misc]
+    and_: Callable = operator.and_  # type: ignore[misc]
+    not_: Callable = operator.not_  # type: ignore[misc]
     # custom (FHIR)
-    ap: Callable = ap
-    sa: Callable = sa
-    eb: Callable = eb
+    ap: Callable = ap  # type: ignore[misc]
+    sa: Callable = sa  # type: ignore[misc]
+    eb: Callable = eb  # type: ignore[misc]

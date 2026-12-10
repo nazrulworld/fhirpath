@@ -12,10 +12,18 @@ fhirpath.search.connectors.factory.es module
    :show-inheritance:
    :undoc-members:
 
-fhirpath.search.connectors.factory.pg module
---------------------------------------------
+fhirpath.search.connectors.factory.pg module (deprecated)
+---------------------------------------------------------
 
 .. automodule:: fhirpath.search.connectors.factory.pg
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+fhirpath.search.connectors.factory.postgresql module
+----------------------------------------------------
+
+.. automodule:: fhirpath.search.connectors.factory.postgresql
    :members:
    :show-inheritance:
    :undoc-members:

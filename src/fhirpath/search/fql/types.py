@@ -2,18 +2,12 @@
 import ast
 import datetime
 import re
-from abc import ABC
 from collections import deque
 from copy import copy
 
 import isodate
 from zope.interface import implementer, implementer_only
 
-from ..constraints import (
-    required_finalized,
-    required_not_finalized,
-    required_value_not_assigned,
-)
 from fhirpath.enums import (
     OPERATOR,
     GroupType,
@@ -21,6 +15,12 @@ from fhirpath.enums import (
     SortOrderType,
     TermMatchType,
     WhereConstraintType,
+)
+
+from ..constraints import (
+    required_finalized,
+    required_not_finalized,
+    required_value_not_assigned,
 )
 from ..exceptions import ValidationError
 from ..interfaces import IElementPath
@@ -100,7 +100,7 @@ class SortClause(FqlClause):
 
 
 @implementer(IFqlClause)
-class LimitClause(ABC):
+class LimitClause:
     """ """
 
     __slots__ = ("_limit", "_offset")
@@ -137,7 +137,7 @@ class LimitClause(ABC):
 
 
 @implementer(IBaseTerm, IValuedClass)
-class BaseTerm(ABC):
+class BaseTerm:
     """ """
 
     def __init__(self, path, value=EMPTY_VALUE, match_type=None):
@@ -246,7 +246,7 @@ class BaseTerm(ABC):
         raise NotImplementedError
 
     def __ne__(self, other):
-        """Represent != """
+        """Represent !="""
         self.__compare__(other)
         self.comparison_operator = OPERATOR.ne
 
@@ -260,7 +260,7 @@ class BaseTerm(ABC):
         return self.clone()
 
     def __le__(self, other):
-        """Represent less than le """
+        """Represent less than le"""
         self.__compare__(other)
         self.comparison_operator = OPERATOR.le
 
@@ -544,7 +544,7 @@ class InTerm(Term):
             yield term
 
     def create_term(self, value):
-        """" """
+        """ " """
         # !important to copy
         value = copy(value)
         path = copy(self.path)
@@ -676,7 +676,7 @@ class TermValue(object):
         return self.__copy__()
 
     def finalize(self, path):
-        """context: PathInfoContext """
+        """context: PathInfoContext"""
         required_not_finalized(self)
         path = IElementPath(path)
         self.value = path.context.validate_value(self.raw)
@@ -754,7 +754,9 @@ class GroupTerm(object):
                 try:
                     term.finalize(context)
                     valid.append(term)
-                except ValueError as exc:
+                except (ValueError, ValidationError) as exc:
+                    # e.g. a "ge" date prefix on the string variant of a choice
+                    # element (Immunization.occurrence[x]): that path cannot match
                     errors.append(exc)
             if not valid:
                 raise errors[0]

@@ -5,7 +5,6 @@ from elasticsearch import Elasticsearch
 from fhirpath.search.connectors import make_url
 from fhirpath.search.connectors.factory import es as ES
 
-
 __author__ = "Md Nazrul Islam <email2nazrul@gmail.com>"
 
 
@@ -48,3 +47,14 @@ def test_es_factory_complex_url_params():
     assert params["hosts"][0]["use_ssl"] is True
     assert params["retry_on_status"] == (310, 330, 334)
     assert isinstance(params["serializer"], ES.ElasticsearchJSONSerializer)
+
+
+def test_pg_factory_is_deprecated():
+    """The psycopg2 ``pg://`` connector is deprecated in favour of
+    ``factory.postgresql`` (constitution IV: one MINOR release with a warning)."""
+    import importlib
+    import sys
+
+    sys.modules.pop("fhirpath.search.connectors.factory.pg", None)
+    with pytest.warns(DeprecationWarning, match="factory.postgresql"):
+        importlib.import_module("fhirpath.search.connectors.factory.pg")
