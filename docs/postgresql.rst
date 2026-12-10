@@ -106,6 +106,17 @@ reference          ``id``, ``Type/id`` and absolute URLs.
 common             ``_id``, ``_lastUpdated`` on every type and across all types.
 =================  =====================================================================
 
+Modifiers (https://hl7.org/fhir/R4/search.html#modifiers): ``:missing`` on every
+type; ``:exact`` and ``:contains`` on string; ``:not``, ``:text``, ``:above`` and
+``:below`` on token; ``:identifier``, ``:[Type]``, ``:above`` and ``:below`` on
+reference; ``:above`` and ``:below`` on uri. Any other modifier - including the
+FHIR token modifiers ``:in``, ``:not-in`` and ``:of-type``, which need a
+terminology service - raises ``ValidationError`` naming the parameter and the
+modifier. Modifiers the library accepted before outside these rules (``:exists``,
+``:not`` on non-token types, ``:above``/``:below`` on string, date, number and
+quantity, ``:contains`` on token, reference and uri) still work but emit a
+``DeprecationWarning``; they will be rejected in the next major release.
+
 Result parameters: ``_sort`` (several keys, ``-`` for descending; ties are broken
 by id), ``_count`` and ``page``, ``_total`` (``accurate`` - the default -,
 ``estimate`` or ``none``), ``_summary=count``, ``_elements``, ``_include`` and

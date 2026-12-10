@@ -37,6 +37,10 @@ Fixes (FHIR search conformance; they also change Elasticsearch results)
   ``Immunization.occurrenceString``) instead of failing.
 - ``_include`` also follows the release's element paths, so R4 choice references such
   as ``MedicationRequest.medicationReference`` are included.
+- An unknown search modifier, or one that does not apply to the parameter's type
+  (``gender:foo``, ``code:in``, ``code:not-in``, ``category:of-type``,
+  ``birthdate:exact``), now raises ``ValidationError`` naming the parameter and the
+  modifier instead of being ignored (https://hl7.org/fhir/R4/search.html#modifiers).
 
 - The package ships ``py.typed`` (PEP 561), so type checkers use its annotations.
 
@@ -44,6 +48,10 @@ Deprecated
 
 - ``fhirpath.search.connectors.factory.pg`` (psycopg2, ``pg://``): use
   ``connectors.factory.postgresql``; it will be removed in the next major release.
+- Search modifiers outside the FHIR R4 rules that the library accepted so far:
+  ``:exists``, ``:not`` on non-token parameters, ``:above``/``:below`` on string,
+  date, number and quantity, ``:contains`` on token, reference and uri. They emit a
+  ``DeprecationWarning`` and will be rejected in the next major release.
 
 Breaking
 

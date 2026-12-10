@@ -1,5 +1,6 @@
 # _*_ coding: utf-8 _*_
 import re
+import warnings
 from urllib.parse import urlencode
 
 import pytest
@@ -1826,3 +1827,77 @@ def test_choice_paths_that_cannot_match_are_skipped():
     search.chained_references = []
     group = list(search.build()._query.get_where())[0]
     assert [str(t.path) for t in group.terms] == ["Immunization.occurrenceDateTime"]
+
+
+def _unit_context(resource_type):
+    from tests.search.postgresql._helpers import make_unit_engine
+
+    return SearchContext(make_unit_engine(), resource_type)
+
+
+@pytest.mark.parametrize(
+    "resource_type, param",
+    [
+        ("Patient", "gender:foo"),  # unknown modifier
+        ("Observation", "code:in"),  # FHIR token modifier, not implemented
+        ("Observation", "code:not-in"),
+        ("Observation", "category:of-type"),
+        ("Patient", "birthdate:exact"),  # :exact applies to string only
+        ("Patient", "birthdate:contains"),
+        ("Observation", "code:exact"),
+        ("Patient", "family:identifier"),  # :identifier applies to reference only
+    ],
+)
+def test_unsupported_modifier_is_rejected(resource_type, param):
+    """FR-010: a modifier the library does not implement for the parameter's type
+    fails with an error naming the parameter and the modifier, instead of being
+    ignored (https://hl7.org/fhir/R4/search.html#modifiers)."""
+    name, modifier = param.split(":")
+    with pytest.raises(ValidationError) as exc:
+        _unit_context(resource_type).normalize_param(param, ["x"])
+    assert f"'{name}'" in str(exc.value)
+    assert f"':{modifier}'" in str(exc.value)
+
+
+@pytest.mark.parametrize(
+    "resource_type, param, value",
+    [
+        ("Patient", "family:missing", "true"),
+        ("Patient", "birthdate:missing", "false"),
+        ("Patient", "gender:not", "male"),
+        ("Patient", "family:exact", "Hansen"),
+        ("Patient", "family:contains", "ans"),
+        ("Observation", "code:text", "glucose"),
+        ("Observation", "code:below", "1234"),
+        ("Observation", "code:above", "1234"),
+        ("Observation", "subject:identifier", "http://a|1"),
+        ("Observation", "subject:Patient", "pa"),
+        ("Observation", "subject:below", "Patient"),
+    ],
+)
+def test_fhir_modifiers_are_accepted(resource_type, param, value):
+    """The FHIR R4 modifiers the library implements are accepted without warning
+    (https://hl7.org/fhir/R4/search.html#modifiers)."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", DeprecationWarning)
+        assert _unit_context(resource_type).normalize_param(param, [value])
+
+
+@pytest.mark.parametrize(
+    "resource_type, param, value",
+    [
+        ("Patient", "family:exists", "true"),  # non-FHIR alias of :missing
+        ("Patient", "address:not", "Den Burg"),  # :not is token-only in FHIR
+        ("Patient", "name:below", "Burge"),  # :above/:below are not string modifiers
+        ("Patient", "name:above", "Center"),
+        ("Patient", "identifier:contains", "|365"),  # :contains is string-only
+        ("Observation", "subject:not", "pa"),
+    ],
+)
+def test_library_modifier_extensions_are_deprecated(resource_type, param, value):
+    """Modifiers the library has long accepted outside the FHIR R4 rules keep
+    working for one MINOR release, with a ``DeprecationWarning`` naming the
+    parameter and modifier (constitution IV)."""
+    name, modifier = param.split(":")
+    with pytest.warns(DeprecationWarning, match=f"'{name}'.*':{modifier}'"):
+        assert _unit_context(resource_type).normalize_param(param, [value])

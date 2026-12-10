@@ -107,3 +107,21 @@ def test_missing_modifier():
 def test_token_not_includes_resources_without_the_element():
     text = sql_text(compile_search("Condition", (("clinical-status:not", "resolved"),)))
     assert 'NOT (r."resource" @> %s)' in text
+
+
+def test_unsupported_modifier_never_compiles():
+    """FR-010: ``gender:foo=female`` used to compile to plain equality; it must
+    fail instead (https://hl7.org/fhir/R4/search.html#modifiers)."""
+    import pytest
+
+    from fhirpath.search.exceptions import ValidationError
+
+    for params in (
+        (("gender:foo", "female"),),
+        (("code:in", "http://example.org/vs"),),
+        (("birthdate:exact", "1980"),),
+    ):
+        with pytest.raises(ValidationError, match="modifier"):
+            compile_search(
+                "Observation" if "code" in params[0][0] else "Patient", params
+            )

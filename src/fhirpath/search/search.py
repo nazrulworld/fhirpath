@@ -5,6 +5,7 @@ from typing import (
     TYPE_CHECKING,
     Any,
     Dict,
+    FrozenSet,
     Generator,
     List,
     Optional,
@@ -121,6 +122,66 @@ def _values_at(node: Any, segments: List[str]) -> List[Any]:
 
 MAX_REFERENCE_TARGETS = 10
 _BARE_ID = re.compile(r"^[A-Za-z0-9\-.]{1,64}$")
+
+# Modifiers implemented per search parameter type, as defined by FHIR R4
+# (https://hl7.org/fhir/R4/search.html#modifiers). ``:missing`` applies to every
+# type; a reference also takes ``:[Type]``. The FHIR token modifiers ``:in``,
+# ``:not-in`` and ``:of-type`` need terminology support and are not implemented.
+SUPPORTED_MODIFIERS: Dict[str, FrozenSet[str]] = {
+    "string": frozenset({"exact", "contains"}),
+    "token": frozenset({"text", "not", "above", "below"}),
+    "reference": frozenset({"identifier", "above", "below"}),
+    "uri": frozenset({"above", "below"}),
+}
+# Modifiers this library accepted before outside the FHIR rules. They keep working
+# with a DeprecationWarning and become errors in the next MAJOR release
+# (constitution IV).
+DEPRECATED_MODIFIERS: Dict[str, FrozenSet[str]] = {
+    "string": frozenset({"not", "above", "below"}),
+    "token": frozenset({"contains"}),
+    "reference": frozenset({"not", "contains"}),
+    "uri": frozenset({"not", "contains"}),
+    "date": frozenset({"not", "above", "below"}),
+    "number": frozenset({"not", "above", "below"}),
+    "quantity": frozenset({"not", "above", "below"}),
+}
+
+
+def check_modifier(
+    param_name: str, param_type: Optional[str], modifier: Optional[str]
+) -> None:
+    """Reject a modifier the library does not implement for ``param_type``
+    (FR-010, https://hl7.org/fhir/R4/search.html#modifiers).
+
+    :param param_name: the search parameter name, without modifier.
+    :param param_type: the ``SearchParameter.type`` (``string``, ``token`` …).
+    :param modifier: the modifier, or ``None``.
+    :raises ValidationError: the modifier is unknown or does not apply to the type.
+    """
+    if not modifier or modifier == "missing":
+        return
+    param_type = param_type or ""
+    if param_type == "reference" and modifier[:1].isupper():
+        return  # :[Type]
+    if modifier in SUPPORTED_MODIFIERS.get(param_type, frozenset()):
+        return
+    if modifier == "exists" or modifier in DEPRECATED_MODIFIERS.get(
+        param_type, frozenset()
+    ):
+        warn(
+            f"search parameter '{param_name}' ({param_type}) with modifier "
+            f"':{modifier}' is not defined by FHIR and will be rejected in the "
+            "next major release (https://hl7.org/fhir/R4/search.html#modifiers)",
+            DeprecationWarning,
+            stacklevel=3,
+        )
+        return
+    supported = sorted(SUPPORTED_MODIFIERS.get(param_type, frozenset()) | {"missing"})
+    raise ValidationError(
+        f"modifier ':{modifier}' is not supported for search parameter "
+        f"'{param_name}' ({param_type}); supported modifiers: "
+        + ", ".join(f":{m}" for m in supported)
+    )
 
 
 def _where_types(paths) -> Optional[List[str]]:
@@ -417,6 +478,7 @@ class SearchContext(object):
         search_params_def = self._get_search_param_definitions(param_name_)
 
         for sp in search_params_def:
+            check_modifier(param_name_, sp.type, modifier_)
             # Look out for any composite or combo type parameter
             if sp.type == "composite":
                 normalized_params.extend(

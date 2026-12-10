@@ -254,6 +254,10 @@ class AsyncPostgresEngine(PostgresEngineBase):
 
     @classmethod
     def is_async(cls) -> bool:
+        """Whether this engine must be awaited.
+
+        :return: always ``True``: :meth:`execute` is a coroutine.
+        """
         return True
 
     async def execute(

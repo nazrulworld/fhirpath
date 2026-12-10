@@ -246,6 +246,10 @@ class AsyncPostgresConnection(Connection, _PostgresConnectionMixin):
 
     @classmethod
     def is_async(cls) -> bool:
+        """Whether this connection must be awaited.
+
+        :return: always ``True``: methods of this class are coroutines.
+        """
         return True
 
     @classmethod
