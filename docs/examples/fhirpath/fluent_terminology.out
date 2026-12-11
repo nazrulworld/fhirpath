@@ -1,0 +1,10 @@
+Vital-sign observations (memberOf)
+  obs-1 Heart rate
+  obs-2 Body weight
+  obs-4 Heart rate
+  obs-5 Body temperature
+Conditions that are a kind of diabetes (subsumedBy)
+  cond-2 Type 2 diabetes
+Diabetes subsumes type 2 diabetes: [True]
+Unknown value set: []
+Without a terminology service: memberOf(): no terminology service configured

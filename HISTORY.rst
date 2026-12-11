@@ -2,6 +2,40 @@
 History
 =======
 
+0.12.0 (unreleased)
+-------------------
+
+- Fluent API (``fhirpath.FHIRPath``):
+
+  - Python operators build FHIRPath operators and return a ``FHIRPath``: ``==``,
+    ``!=``, ``<``, ``<=``, ``>``, ``>=``, ``+``, ``-``, ``*``, ``/``, ``//`` (``div``),
+    ``%`` (``mod``), ``|`` (union), unary ``-``/``+`` and ``~`` (``not()``); the methods
+    ``and_()``, ``or_()``, ``xor()``, ``implies()``, ``equivalent()``,
+    ``not_equivalent()`` and ``in_()`` cover the rest. ``fp.gender == "male"`` used to
+    compare object identity and was always ``False``. ``FHIRPath`` objects are no
+    longer hashable.
+  - ``fhirpath.P_``: a chain without a resource. As an argument it is an expression
+    evaluated per item (``fp.name.where(P_.use == "official")``); ``compile()`` turns
+    any chain into a ``CompiledExpression`` and ``bind(resource, ...)`` runs it against
+    a resource. ``to_fhirpath()`` shows a chain as FHIRPath text.
+  - ``each()`` (items as ``FHIRPath`` objects, keeping the Bundle and options),
+    ``scalar(default=None)``, ``first_value(default=None)``, ``evaluate(expression,
+    variables)`` and ``FHIRPath(..., strict=True)`` (unknown element names raise
+    ``EvaluationError``). ``dir()`` lists the element names of typed data.
+  - **Changed**: a negative index counts from the end, as in Python
+    (``fp.name[-1]`` is the last name; it used to be empty). ``len()`` counts the
+    values ``to_list()`` returns, so primitives with only extensions are no longer
+    counted (``to_nodes()`` still has them). Slices with a step raise ``ValueError``.
+  - ``FHIRPath(other_fhirpath)`` copies the chain instead of treating it as a
+    resource. ``copy``, ``deepcopy`` and ``pickle`` work. ``repr()`` no longer raises,
+    ``fp["_x"]`` navigates, and evaluation errors name the chain that failed.
+
+- ``fhirpath.core``: ``CompiledExpression.from_tree()`` (with ``bindings``, variables
+  built into the expression) and ``fhirpath.core.unparse.unparse()``, which renders an
+  expression tree as FHIRPath text.
+- Documentation: the FHIRPath section leads with the fluent API; each example program
+  has a fluent version next to the expression-string one.
+
 0.11.0 (2026-12-11)
 -------------------
 

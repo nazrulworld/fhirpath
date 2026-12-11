@@ -1,0 +1,11 @@
+Patients
+  pat-1  Søren Sørensen  male    1974-12-25  Odense
+  pat-2  Anna Müller     female  1985-03-14  Berlin
+  pat-3  John Smith      male    1950-06     Odense (deceased 2020-01-15)
+Vital signs
+  obs-1  pat-1  Heart rate        72 beats/min  2024-03-01T09:30:00+01:00
+  obs-2  pat-1  Body weight       81.5 kg       2024-03
+  obs-4  pat-2  Heart rate        64 beats/min  2023
+  obs-5  pat-2  Body temperature  37.2 Cel      2024-05-10T08:15:00+02:00 .. 2024-05-10T08:45:00+02:00
+Average heart rate: 68 beats/min
+Active conditions: pat-1 Hypertension, pat-2 Type 2 diabetes
