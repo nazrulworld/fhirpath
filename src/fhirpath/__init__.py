@@ -4,10 +4,10 @@
 
 def __getattr__(name):
     """Lazy re-exports, so ``fhirpath.core`` can be used without the search stack."""
-    if name == "FHIRPath":
-        from .fhirpath import FHIRPath
+    if name in ("FHIRPath", "P_"):
+        from . import fhirpath
 
-        return FHIRPath
+        return getattr(fhirpath, name)
     if name == "Q_":
         from .search.query import Q_
 

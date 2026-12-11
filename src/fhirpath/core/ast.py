@@ -117,6 +117,18 @@ class InstanceSelector(Node):
     elements: Tuple[Tuple[str, Node], ...]
 
 
+@dataclass(frozen=True)
+class Focus(Node):
+    """Evaluate ``expression`` with the result of ``left`` as its input (``$this``).
+
+    Not part of the FHIRPath grammar: the fluent API builds it for
+    ``FHIRPath.evaluate()`` on a collection other than the root.
+    """
+
+    left: Node
+    expression: Node
+
+
 # ---------------------------------------------------------------------------
 # Lexical helpers
 # ---------------------------------------------------------------------------
@@ -401,6 +413,7 @@ __all__ = [
     "Binary",
     "TypeOperation",
     "InstanceSelector",
+    "Focus",
     "AstBuilder",
     "type_specifier_from",
     "unescape",
