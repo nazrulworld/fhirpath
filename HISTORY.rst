@@ -33,8 +33,10 @@ History
 - ``fhirpath.core``: ``CompiledExpression.from_tree()`` (with ``bindings``, variables
   built into the expression) and ``fhirpath.core.unparse.unparse()``, which renders an
   expression tree as FHIRPath text.
-- Documentation: the FHIRPath section leads with the fluent API; each example program
-  has a fluent version next to the expression-string one.
+- Documentation: the FHIRPath section and the README lead with the fluent API; each
+  example program has a fluent version next to the expression-string one.
+- The FHIRPath conformance suite (``tests/conformance``) is now in version control and
+  runs in CI.
 
 0.11.0 (2026-12-11)
 -------------------

@@ -42,8 +42,8 @@ expressions (3.0.0, with the FHIR®-specific extensions) against FHIR resources,
 `FHIR Search <https://hl7.org/fhir/R4/search.html>`_ against resources stored in
 PostgreSQL or Elasticsearch, with one API. FHIR STU3, R4, R4B and R5.
 
-* A complete FHIRPath 3.0.0 engine: passes 1061 of the 1064 runnable cases of the
-  official conformance test suite. No database needed.
+* A complete FHIRPath 3.0.0 engine with a fluent Python API: passes 1182 of the 1186
+  runnable cases of the official conformance test suite. No database needed.
 * FHIR Search with token, string, date, reference, number/quantity and common
   parameters, modifiers, sorting, paging, ``_include``/``_revinclude``, chaining and
   ``_has``; synchronous and asyncio engines.
@@ -68,16 +68,26 @@ Wheels are also attached to each `GitHub release
 FHIRPath
 --------
 
-    >>> from fhirpath.core import evaluate
+Walk a resource with Python attribute access, methods and operators:
+
+    >>> import datetime
+    >>> from fhirpath import FHIRPath, P_
     >>> patient = {
     ...     "resourceType": "Patient",
     ...     "birthDate": "1974-12-25",
     ...     "name": [{"use": "official", "family": "Chalmers", "given": ["Peter", "James"]}],
     ... }
-    >>> evaluate(patient, "name.where(use = 'official').given")
+    >>> fp = FHIRPath(patient)
+    >>> fp.name.where(P_.use == "official").given.to_list()
     ['Peter', 'James']
-    >>> evaluate(patient, "birthDate < @2000-01-01")
+    >>> (fp.birthDate < datetime.date(2000, 1, 1)).to_list()
     [True]
+
+Or evaluate an expression string, such as a FHIR invariant:
+
+    >>> from fhirpath.core import evaluate
+    >>> evaluate(patient, "name.where(use = 'official').given.first() + ' ' + name.family")
+    ['Peter Chalmers']
 
 More: the `FHIRPath guide <https://nazrul.dk/fhirpath/fhirpath/guide.html>`_ and
 `complete examples <https://nazrul.dk/fhirpath/fhirpath/examples/index.html>`_
