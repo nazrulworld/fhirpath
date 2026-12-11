@@ -5,11 +5,10 @@ History
 0.11.0 (2026-12-11)
 -------------------
 
-- Switch to Apache Software License v2
-
+- Relicensed from the GNU General Public License v3 (GPL-3.0) to the Apache License 2.0
+  (Apache-2.0).
 - ``fhirpath.json.json_default`` no longer raises ``TypeError`` for ``Decimal("Infinity")``;
   infinite decimals are serialised as floats like ``NaN`` already was.
-
 - PostgreSQL search backend (PostgreSQL >= 18.7, < 19; optional ``fhirpath[postgresql]``):
   ``PostgresDialect``, sync and asyncio ``PostgresEngine``/``AsyncPostgresEngine``,
   ``connectors.factory.postgresql`` (psycopg 3, ``postgresql://``) and
@@ -58,7 +57,6 @@ Other fixes
 - ``EvaluationError`` and ``FHIRPathSyntaxError`` can be pickled and copied (a syntax
   error raised in a worker process used to fail with ``TypeError``); their ``args`` now
   hold every constructor argument (``msg, expression[, line, column]``).
-
 - The package ships ``py.typed`` (PEP 561), so type checkers use its annotations.
 - ``Query.__proxy__()`` returned ``None`` instead of a proxy of the query.
 
@@ -81,6 +79,7 @@ Deprecated
 
 Breaking
 
+- The license changed from GPL-3.0 to Apache-2.0 (see above).
 - ``connectors.factory.pg`` (``pg://``) runs on psycopg 3 instead of psycopg2 and needs
   ``fhirpath[postgresql]``; psycopg2 is no longer a dependency. ``raw_connection``
   yields a ``psycopg.Connection``, ``get_cursor(cursor_factory=...)`` takes a psycopg 3
