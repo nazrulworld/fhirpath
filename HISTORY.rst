@@ -2,8 +2,8 @@
 History
 =======
 
-1.0.0 (unreleased)
-------------------
+0.11.0 (2026-12-11)
+-------------------
 
 - Switch to Apache Software License v2
 

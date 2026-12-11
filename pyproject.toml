@@ -1,7 +1,7 @@
 # https://setuptools.pypa.io/en/latest/userguide/pyproject_config.html
 [project]
 name = "fhirpath"
-version = "1.0.0"
+version = "0.11.0"
 description = "FHIRPath implementation in Python."
 authors = [
     {name = "Md Nazrul Islam", email = "email2nazrul@gmail.com"},
