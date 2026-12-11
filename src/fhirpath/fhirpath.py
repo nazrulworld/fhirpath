@@ -33,6 +33,7 @@
   (``P_.name.exists().compile()``, ``rule.bind(resource)``).
 """
 
+import contextlib
 import datetime
 import secrets
 from decimal import Decimal
@@ -689,12 +690,9 @@ class FHIRPath:
     def __dir__(self):
         names = set(object.__dir__(self)) | set(FUNCTIONS) | set(_KEYWORD_FUNCTIONS)
         if self._bound:
-            try:
+            # best effort: without the collection, list the functions only
+            with contextlib.suppress(EvaluationError):
                 names |= _element_names(self._collection())
-            except EvaluationError as exc:
-                # Best-effort introspection: keep default names when evaluation
-                # is not possible for the current bound resource/context.
-                _ = exc
         return sorted(names)
 
     # ------------------------------------------------------- copy and pickle
