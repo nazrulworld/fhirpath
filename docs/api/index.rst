@@ -11,8 +11,9 @@ examples, start at :doc:`/fhirpath/index` or :doc:`/fhir-search/index`.
 FHIRPath core
 =============
 
-``fhirpath.core`` evaluates FHIRPath expressions (``evaluate``, ``compile``,
-``Terminology``, the result types); ``fhirpath.FHIRPath`` is the fluent wrapper.
+``fhirpath.FHIRPath`` is the fluent Python API (the ``fhirpath.fhirpath`` module).
+``fhirpath.core`` is the engine underneath and evaluates expression strings
+(``evaluate``, ``compile``, ``Terminology``, the result types).
 
 .. toctree::
    :maxdepth: 1

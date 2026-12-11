@@ -75,7 +75,26 @@
 
       .. tab-set::
 
-         .. tab-item:: Evaluate
+         .. tab-item:: Fluent API
+
+            .. doctest::
+
+               >>> from fhirpath import FHIRPath
+               >>> patient = {
+               ...     "resourceType": "Patient",
+               ...     "birthDate": "1974-12-25",
+               ...     "name": [{"use": "official", "family": "Chalmers",
+               ...               "given": ["Peter", "James"]}],
+               ... }
+               >>> fp = FHIRPath(patient)
+               >>> fp.name.where("use = 'official'").given.to_list()
+               ['Peter', 'James']
+               >>> fp.name.select("given.first() + ' ' + family").to_list()
+               ['Peter Chalmers']
+               >>> fp.name.family.upper().to_list()
+               ['CHALMERS']
+
+         .. tab-item:: Expression strings
 
             .. doctest::
 
@@ -113,8 +132,9 @@
                >>> evaluate(None, "(4 days + 2 'wk').toString()")
                ['18 days']
 
+      - A fluent Python API: ``FHIRPath(resource).name.given.first()``
       - Full FHIRPath 3.0.0 with the FHIR extensions (``resolve()``, ``memberOf()``, …)
-      - Compile once, evaluate many times
+      - Expression strings too: compile once, evaluate many times
       - Variables, custom reference resolver and terminology service
       - UCUM quantities and partial-precision dates
       - Checked against the official conformance test suite

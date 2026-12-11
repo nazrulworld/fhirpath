@@ -15,11 +15,13 @@ underlying :class:`~fhirpath.core.model.Node` objects instead.
 
 from typing import Any, Dict, List, Optional
 
+from . import ast
 from .context import Environment, Resolver, Terminology, Tracer
 from .engine import Engine
 from .evaluation import EvaluationError
 from .parser import parse
 from .types import FPDateTime
+from .unparse import unparse
 from .values import to_output
 
 __author__ = "Md Nazrul Islam <email2nazrul@gmail.com>"
@@ -28,16 +30,42 @@ _ENGINE = Engine()
 
 
 class CompiledExpression:
-    """A parsed expression that can be evaluated many times."""
+    """A parsed expression that can be evaluated many times.
 
-    __slots__ = ("expression", "tree")
+    ``bindings`` are variables built into the expression (the fluent API stores the
+    collections passed as arguments there); variables given to :meth:`evaluate`
+    take precedence over them.
+    """
+
+    __slots__ = ("expression", "tree", "bindings")
 
     def __init__(self, expression: str):
         self.expression = expression
         self.tree = parse(expression)
+        self.bindings: Dict[str, Any] = {}
+
+    @classmethod
+    def from_tree(
+        cls,
+        tree: ast.Node,
+        bindings: Optional[Dict[str, Any]] = None,
+        expression: Optional[str] = None,
+    ) -> "CompiledExpression":
+        """A compiled expression for an already built tree (no parsing)."""
+        instance = cls.__new__(cls)
+        instance.tree = tree
+        instance.expression = unparse(tree) if expression is None else expression
+        instance.bindings = dict(bindings or {})
+        return instance
 
     def __repr__(self):
         return "CompiledExpression(%r)" % self.expression
+
+    def __reduce__(self):
+        return (
+            CompiledExpression.from_tree,
+            (self.tree, self.bindings, self.expression),
+        )
 
     def evaluate(
         self,
@@ -53,6 +81,8 @@ class CompiledExpression:
         env = Environment(
             now=now, resolver=resolver, tracer=tracer, terminology=terminology
         )
+        if self.bindings:
+            variables = {**self.bindings, **(variables or {})}
         try:
             result = _ENGINE.run(self.tree, resource, variables, env)
         except EvaluationError as exc:

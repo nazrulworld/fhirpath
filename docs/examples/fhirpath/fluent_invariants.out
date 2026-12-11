@@ -1,0 +1,6 @@
+Checked 18 resources against 4 invariants.
+FAIL  Encounter/enc-broken    per-1  If present, start SHALL have a lower value than end
+FAIL  Observation/obs-broken  obs-6  dataAbsentReason SHALL only be present if value[x] is absent
+FAIL  Observation/obs-broken  vs-1   Vital signs need an effective time
+FAIL  Patient/pat-broken      mrn-1  Every patient has an identifier with system and value
+4 failures.

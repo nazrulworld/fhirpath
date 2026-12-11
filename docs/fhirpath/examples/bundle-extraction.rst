@@ -1,5 +1,5 @@
 .. meta::
-   :description: Pull, filter and reshape values from a FHIR Bundle with FHIRPath.
+   :description: Pull, filter and reshape values from a FHIR Bundle with the fluent FHIRPath API.
 
 ==========================
 Extract data from a Bundle
@@ -12,23 +12,79 @@ active conditions.
 **Input**: the sample Bundle, loaded with ``parse_float=Decimal`` so that decimals keep
 their precision. **Output**: plain text rows.
 
-The expressions
-===============
+Patients
+========
 
-All expressions are compiled once. ``ofType()`` picks resources from the Bundle,
-``where()`` filters, ``select()`` builds new values, ``iif()`` branches on the type of a
-choice element (``effective[x]``) and ``avg()`` aggregates:
+``FHIRPath(bundle)`` wraps the Bundle. ``ofType()`` picks resources from it, ``where()``
+filters and ``select()`` builds new values. Iterating a ``FHIRPath`` gives plain values;
+``each()`` gives each resource as its own ``FHIRPath`` instead, to keep walking from it.
+``first_value()`` takes the first plain value out (``None``, or the default you pass,
+when there is none):
+
+.. literalinclude:: ../../examples/fhirpath/fluent_bundle_extraction.py
+   :language: python
+   :start-after: # [start:patients]
+   :end-before: # [end:patients]
+   :dedent: 4
+
+Dates keep their precision: ``str()`` of ``1950-06`` is ``1950-06``. ``deceased`` is a
+choice element (``deceased[x]``); ``ofType("dateTime")`` keeps only the date form, and
+``bool()`` on the result means "non-empty".
+
+Vital signs
+===========
+
+``iif()`` branches on the type of another choice element (``effective[x]``):
+
+.. literalinclude:: ../../examples/fhirpath/fluent_bundle_extraction.py
+   :language: python
+   :start-after: # [start:vital-signs]
+   :end-before: # [end:vital-signs]
+   :dedent: 4
+
+Aggregates over the whole Bundle
+================================
+
+A chain can run over every resource at once; ``avg()`` aggregates:
+
+.. literalinclude:: ../../examples/fhirpath/fluent_bundle_extraction.py
+   :language: python
+   :start-after: # [start:aggregates]
+   :end-before: # [end:aggregates]
+   :dedent: 4
+
+Output
+======
+
+.. literalinclude:: ../../examples/fhirpath/fluent_bundle_extraction.out
+   :language: text
+
+Errors
+======
+
+* ``fhirpath.core.EvaluationError`` when a function fails, for example a string
+  operation on a collection with several items. ``first_value()`` on ``address.city``
+  copes with patients that have several addresses; ``scalar()`` would raise for them.
+
+The whole program
+=================
+
+.. literalinclude:: ../../examples/fhirpath/fluent_bundle_extraction.py
+   :language: python
+
+With expression strings
+=======================
+
+The same program with each expression compiled once from a string and evaluated per
+resource. It prints the same output.
 
 .. literalinclude:: ../../examples/fhirpath/bundle_extraction.py
    :language: python
    :start-after: # [start:expressions]
    :end-before: # [end:expressions]
 
-Building rows
-=============
-
 Complex elements come back as they are in the input (here: dicts), primitives as Python
-values. Dates keep their precision: ``str()`` of ``1950-06`` is ``1950-06``.
+values:
 
 .. literalinclude:: ../../examples/fhirpath/bundle_extraction.py
    :language: python
@@ -36,21 +92,10 @@ values. Dates keep their precision: ``str()`` of ``1950-06`` is ``1950-06``.
    :end-before: # [end:rows]
    :dedent: 4
 
-Output
-======
-
 .. literalinclude:: ../../examples/fhirpath/bundle_extraction.out
    :language: text
 
-Errors
-======
+.. dropdown:: The whole program (expression strings)
 
-* ``fhirpath.core.EvaluationError`` when an expression fails at run time, for example a
-  string operation on a collection with several items. ``first()`` in ``CITY`` avoids
-  that for patients with several addresses.
-
-The whole program
-=================
-
-.. literalinclude:: ../../examples/fhirpath/bundle_extraction.py
-   :language: python
+   .. literalinclude:: ../../examples/fhirpath/bundle_extraction.py
+      :language: python

@@ -85,6 +85,14 @@ fhirpath.core.ucum module
    :show-inheritance:
    :undoc-members:
 
+fhirpath.core.unparse module
+----------------------------
+
+.. automodule:: fhirpath.core.unparse
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
 fhirpath.core.values module
 ---------------------------
 

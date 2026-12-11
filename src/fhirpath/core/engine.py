@@ -97,6 +97,13 @@ class Engine:
             return self.invoke(node.right, left, ctx)
         if isinstance(node, (ast.Member, ast.Function, ast.This, ast.Index, ast.Total)):
             return self.invoke(node, ctx.this, ctx, term=True)
+        if isinstance(node, ast.Focus):
+            left, ctx = self.chain(node.left, ctx)
+            result, inner = self.chain(
+                node.expression, ctx.derive(this=left, index=None)
+            )
+            # variables defined inside stay visible; $this/$index are restored
+            return result, inner.derive(this=ctx.this, index=ctx.index)
         method = self._dispatch.get(type(node))
         if method is None:
             raise EvaluationError(

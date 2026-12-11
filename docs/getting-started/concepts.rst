@@ -12,8 +12,18 @@ FHIRPath evaluation
 
 `FHIRPath <https://hl7.org/fhirpath/>`_ is the path language of FHIR: invariants, search
 parameter definitions and mappings are written in it. ``fhirpath.core`` evaluates
-FHIRPath 3.0.0 expressions against one resource (or a Bundle) in memory. It needs no
+FHIRPath 3.0.0 against one resource (or a Bundle) in memory, through a fluent Python
+API (``fhirpath.FHIRPath``) or whole expression strings. It needs no
 database and no server. See :doc:`/fhirpath/index`.
+
+.. code-block:: python
+
+   from fhirpath import FHIRPath
+
+   FHIRPath(patient).name.where("use = 'official'").given.to_list()   # ['Peter', 'James']
+
+The same as one expression string, for expressions that come as text (invariants,
+SearchParameter definitions):
 
 .. code-block:: python
 

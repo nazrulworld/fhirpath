@@ -10,10 +10,14 @@ files the project's tests run, so they match the current release. They read the
 :doc:`sample data </fhir-search/sample-data>` (FHIR R4) and need only ``fhirpath``
 installed.
 
+Each page shows the program written with the :ref:`fluent API <fhirpath-fluent>` first.
+The same program written with expression strings (``compile()``/``evaluate()``) follows
+lower on the page; both print the same output.
+
 To run one, clone the repository (or copy the script and ``docs/examples/data``) and run
 it with Python::
 
-   $ python docs/examples/fhirpath/invariants.py
+   $ python docs/examples/fhirpath/fluent_invariants.py
 
 .. grid:: 1 1 2 2
    :gutter: 3
@@ -22,7 +26,7 @@ it with Python::
       :link: invariants
       :link-type: doc
 
-      Compile FHIR invariants once, test them against many resources, report failures.
+      Check FHIR invariants against many resources and report failures.
 
    .. grid-item-card:: Extract data from a Bundle
       :link: bundle-extraction
