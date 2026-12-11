@@ -112,7 +112,6 @@ ENV/
 # Spec Kit working files (local only)
 .specify/
 specs/
-tests/conformance/
 .mcp.json
 
 # macOS

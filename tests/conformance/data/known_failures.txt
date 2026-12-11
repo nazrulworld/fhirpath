@@ -1,0 +1,7 @@
+# FHIRPath conformance cases this engine does not pass yet.
+# Listed cases are xfail; a listed case that starts passing fails the run
+# until it is removed. Regenerate with FHIRPATH_CONFORMANCE_UPDATE_BASELINE=1.
+htmlTest01
+testDistinct29
+testDistinct36
+testPolymorphicsB

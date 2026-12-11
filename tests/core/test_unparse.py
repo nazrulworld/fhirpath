@@ -9,6 +9,7 @@ from fhirpath.core import ast
 from fhirpath.core.parser import parse
 from fhirpath.core.types import Long, Quantity
 from fhirpath.core.unparse import identifier, literal, unparse
+from tests.conformance.suite import load_cases
 
 #: every operator, at every precedence level, nested both ways
 _OPERATORS = [
@@ -18,10 +19,8 @@ _OPERATORS = [
 
 
 def test_conformance_expressions_round_trip():
-    """The official suite is local only (git-ignored); skipped where it is missing."""
-    suite = pytest.importorskip("tests.conformance.suite")
     expressions = []
-    for case in suite.load_cases():
+    for case in load_cases():
         try:
             parse(case.expression)
         except Exception:  # noqa: B902 - invalid on purpose

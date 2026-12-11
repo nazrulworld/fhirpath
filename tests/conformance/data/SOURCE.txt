@@ -1,0 +1,5 @@
+Source:  https://github.com/FHIR/fhir-test-cases (Apache License 2.0)
+Commit:  2c1b5e8b98dd9e2ed0c1181d61b95dd21e1c596c
+Files:   r5/fhirpath/tests-fhir-r5.xml -> tests-fhir-r5.xml
+         r5/<inputfile>                -> input/<inputfile>
+Refresh: python -m tests.conformance.update_data [commit]
