@@ -9,22 +9,41 @@ from fhirpath.core import ast
 from fhirpath.core.parser import parse
 from fhirpath.core.types import Long, Quantity
 from fhirpath.core.unparse import identifier, literal, unparse
-from tests.conformance.suite import load_cases
+
+#: every operator, at every precedence level, nested both ways
+_OPERATORS = [
+    "*", "/", "div", "mod", "+", "-", "&", "|", "<", ">", "<=", ">=",
+    "=", "~", "!=", "!~", "in", "contains", "and", "or", "xor", "implies",
+]  # fmt: skip
 
 
-def _parseable():
-    for case in load_cases():
+def test_conformance_expressions_round_trip():
+    """The official suite is local only (git-ignored); skipped where it is missing."""
+    suite = pytest.importorskip("tests.conformance.suite")
+    expressions = []
+    for case in suite.load_cases():
         try:
             parse(case.expression)
         except Exception:  # noqa: B902 - invalid on purpose
             continue
-        yield case.expression
-
-
-def test_conformance_expressions_round_trip():
-    expressions = list(_parseable())
+        expressions.append(case.expression)
     assert len(expressions) > 1000
     for expression in expressions:
+        tree = parse(expression)
+        assert parse(unparse(tree)) == tree, expression
+
+
+@pytest.mark.parametrize("outer", _OPERATORS)
+@pytest.mark.parametrize("inner", _OPERATORS)
+def test_operator_precedence_round_trips(outer, inner):
+    for expression in (
+        "a %s b %s c" % (inner, outer),
+        "a %s (b %s c)" % (outer, inner),
+        "(a %s b) %s c" % (inner, outer),
+        "(a %s b).f()" % inner,
+        "-(a %s b)" % inner,
+        "(a %s b) is Quantity" % inner,
+    ):
         tree = parse(expression)
         assert parse(unparse(tree)) == tree, expression
 
