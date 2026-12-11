@@ -691,8 +691,10 @@ class FHIRPath:
         if self._bound:
             try:
                 names |= _element_names(self._collection())
-            except EvaluationError:
-                pass
+            except EvaluationError as exc:
+                # Best-effort introspection: keep default names when evaluation
+                # is not possible for the current bound resource/context.
+                _ = exc
         return sorted(names)
 
     # ------------------------------------------------------- copy and pickle
