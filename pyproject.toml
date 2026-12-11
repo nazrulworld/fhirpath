@@ -87,7 +87,7 @@ docs = [
     "sphinx-reredirects>=1.0",
 ]
 dev = [
-    "Jinja2==2.11.1",
+    "Jinja2==3.1.6",
     "MarkupSafe==1.1.1",
     "colorlog==2.10.0",
     "certifi",
