@@ -6,8 +6,8 @@ FHIRPath examples
 =================
 
 Each example is one complete program. The code and the output on these pages are the
-files the project's tests run, so they match the current release. They read the
-:doc:`sample data </fhir-search/sample-data>` (FHIR R4) and need only ``fhirpath``
+files the project's tests run, so they match the current release. Most read the
+:doc:`sample data </fhir-search/sample-data>` (FHIR R4); all need only ``fhirpath``
 installed.
 
 Each page shows the program written with the :ref:`fluent API <fhirpath-fluent>` first.
@@ -46,6 +46,12 @@ it with Python::
 
       ``memberOf()``, ``subsumes()`` and ``subsumedBy()`` backed by your terminology.
 
+   .. grid-item-card:: Text in several languages
+      :link: multilingual
+      :link-type: doc
+
+      Language tags, translations with a fallback, and string functions on any script.
+
 .. toctree::
    :hidden:
 
@@ -53,3 +59,4 @@ it with Python::
    bundle-extraction
    references
    terminology
+   multilingual
