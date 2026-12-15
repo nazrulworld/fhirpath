@@ -27,7 +27,7 @@ dependencies = [
     "multidict",
     "fhirspec>=1.0.1",
     "fhir.resources>=8.3.0,<9.0",
-    "antlr4-python3-runtime==4.9.3",
+    "antlr4-python3-runtime==4.13.2",
     "yarl",
     "isodate",
 ]
