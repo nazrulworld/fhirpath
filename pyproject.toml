@@ -57,7 +57,7 @@ test = [
     "psycopg-pool>=3.2,<4",
     # The search code and the test server (tests/_utils.py SERVICE_IMAGES) are on
     # Elasticsearch 7.17; the 8.x/9.x clients are not supported yet.
-    "elasticsearch[async]>=7.17,<8",
+    "elasticsearch[async]>=7.17,<10",
     "SQLAlchemy",
     "pytz",
     "requests>=2.31",
