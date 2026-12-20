@@ -1,0 +1,14 @@
+Resource language: zh-TW
+  official zh-TW  王小明
+  usual    en     Wang Hsiao-Ming
+Name in zh-TW: 王小明
+Condition text by language
+  zh-TW 第二型糖尿病
+  ja    2型糖尿病
+  ko    Type 2 diabetes
+Address: 臺北市中正區範例路一段1號
+  length(): 13
+  substring(0, 3): 臺北市
+  indexOf('中正區'): 3
+  toChars().take(3): ['臺', '北', '市']
+  names in Han characters only: ['王小明']
